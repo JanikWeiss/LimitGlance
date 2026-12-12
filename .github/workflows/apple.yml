@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apple/LimitGlance.xcodeproj
+          git add apple/LimitGlance.xcodeproj apple/*/Info.plist apple/*/*.entitlements
           if ! git diff --cached --quiet; then
             git commit -m "Xcode-Projekt aus project.yml neu erzeugt [skip ci]"
             git push
