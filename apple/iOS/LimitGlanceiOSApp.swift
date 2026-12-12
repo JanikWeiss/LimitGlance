@@ -10,15 +10,24 @@ struct LimitGlanceiOSApp: App {
 
     init() {
         BackgroundRefresh.register()
+        if let scenario = DemoMode.scenario {
+            UsageStore.shared.enterDemo(scenario)
+        }
     }
 
     var body: some Scene {
         WindowGroup {
             RootView(store: store)
+                .task {
+                    if let scenario = DemoMode.scenario, DemoMode.shouldRenderWidgets {
+                        DemoMode.renderWidgets(scenario)
+                    }
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
+                guard !store.isDemo else { return }
                 store.reloadFromDisk()
                 store.start()
             case .background:

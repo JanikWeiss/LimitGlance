@@ -48,7 +48,7 @@
 ## Datenschutz
 
 - Anmeldung direkt bei claude.ai in einem eingebetteten Browserfenster. **Dein Passwort sieht die App nie**, sie übernimmt nur das Sitzungs-Cookie.
-- Alles bleibt auf deinem Gerät (Windows: mit DPAPI verschlüsselt). Die App spricht **nur mit claude.ai** – keine eigenen Server, keine Statistiken, kein Tracking.
+- Alles bleibt auf deinem Gerät (Mac und iPhone: im Schlüsselbund, Windows: mit DPAPI verschlüsselt). Die App spricht **nur mit claude.ai** – keine eigenen Server, keine Statistiken, kein Tracking.
 - Abfragen sparsam: standardmäßig alle 3 Minuten, bei Fehlern seltener. Details: [docs/API.md](docs/API.md)
 
 ## Aufbau

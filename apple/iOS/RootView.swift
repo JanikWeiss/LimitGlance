@@ -59,7 +59,8 @@ struct RootView: View {
             SettingsView(store: store, showLogin: $showLogin)
         }
         .onAppear {
-            if !store.isSignedIn { showLogin = true }
+            if !store.isSignedIn && !store.isDemo { showLogin = true }
+            if store.isDemo && DemoMode.shouldShowSettings { showSettings = true }
         }
     }
 }

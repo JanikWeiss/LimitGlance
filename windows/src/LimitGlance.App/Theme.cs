@@ -17,7 +17,10 @@ public static class Theme
     public static bool IsDark { get; private set; }
 
     /// <summary>Ist die Taskleiste dunkel? (Kann sich vom App-Design unterscheiden.)</summary>
-    public static bool TaskbarIsDark => ReadDword("SystemUsesLightTheme") is not 1;
+    public static bool TaskbarIsDark => TaskbarDarkOverride ?? ReadDword("SystemUsesLightTheme") is not 1;
+
+    /// <summary>Nur für Screenshots: Taskleisten-Farbe erzwingen.</summary>
+    public static bool? TaskbarDarkOverride { get; set; }
 
     public static Color ForSeverity(Core.Severity s, Color normal) => s switch
     {
@@ -26,9 +29,10 @@ public static class Theme
         _ => normal,
     };
 
-    public static void Apply()
+    /// <param name="forceDark">Nur für Screenshots: helles oder dunkles Design erzwingen.</param>
+    public static void Apply(bool? forceDark = null)
     {
-        IsDark = ReadDword("AppsUseLightTheme") is 0;
+        IsDark = forceDark ?? ReadDword("AppsUseLightTheme") is 0;
         var r = Application.Current.Resources;
         void Set(string key, string hex) => r[key] = Freeze(new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)));
 

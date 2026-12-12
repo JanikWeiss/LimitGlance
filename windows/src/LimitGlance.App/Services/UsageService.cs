@@ -38,6 +38,23 @@ public sealed class UsageService
 
     public bool IsSignedIn => Credentials?.IsValid == true;
 
+    /// <summary>True, solange Beispieldaten angezeigt werden (Screenshots). Dann wird nichts abgerufen und nichts gespeichert.</summary>
+    public bool IsDemo { get; private set; }
+
+    public void EnterDemo(DemoScenario scenario)
+    {
+        IsDemo = true;
+        _loopCts?.Cancel();
+        var snap = scenario.Snapshot(DateTimeOffset.UtcNow);
+        Credentials = scenario.SignedIn()
+            ? new Credentials { SessionKey = "demo", OrganizationId = "demo", OrganizationName = snap?.OrganizationName }
+            : null;
+        Snapshot = snap;
+        LastError = scenario.Error();
+        IsRefreshing = false;
+        RaiseChanged();
+    }
+
     public void ApplySettings()
     {
         _policy.Interval = TimeSpan.FromMinutes(Math.Max(1, Settings.IntervalMinutes));
@@ -48,6 +65,7 @@ public sealed class UsageService
 
     public void Start()
     {
+        if (IsDemo) return;
         _loopCts?.Cancel();
         _loopCts = new CancellationTokenSource();
         _ = LoopAsync(_loopCts.Token);
@@ -77,7 +95,7 @@ public sealed class UsageService
 
     public async Task RefreshAsync()
     {
-        if (!await _gate.WaitAsync(0)) return;
+        if (IsDemo || !await _gate.WaitAsync(0)) return;
         try
         {
             if (Credentials is not { IsValid: true } creds) return;
@@ -148,13 +166,13 @@ public sealed class UsageService
 
     public async Task<IReadOnlyList<Organization>> LoadOrganizationsAsync()
     {
-        if (Credentials is not { IsValid: true } creds) return Array.Empty<Organization>();
+        if (IsDemo || Credentials is not { IsValid: true } creds) return Array.Empty<Organization>();
         return await _client.GetOrganizationsAsync(creds);
     }
 
     public async Task SwitchOrganizationAsync(Organization org)
     {
-        if (Credentials is null) return;
+        if (IsDemo || Credentials is null) return;
         Credentials.OrganizationId = org.Uuid;
         Credentials.OrganizationName = org.Name;
         Storage.SaveCredentials(Credentials);

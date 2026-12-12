@@ -21,6 +21,13 @@ struct LimitGlanceMacApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let dir = MacScreenshots.outputDirectory {
+            Task { @MainActor in
+                await MacScreenshots.run(into: dir)
+                exit(0)
+            }
+            return
+        }
         UNUserNotificationCenter.current().delegate = self
         Task { @MainActor in
             let store = UsageStore.shared

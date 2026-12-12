@@ -27,6 +27,21 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Vorschaubilder mit Beispieldaten erzeugen und beenden: LimitGlance.exe --render-screenshots <Ordner>
+        var renderIndex = Array.IndexOf(e.Args, "--render-screenshots");
+        if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Dispatcher.BeginInvoke(async () =>
+            {
+                var code = 0;
+                try { await Screenshots.RunAsync(e.Args[renderIndex + 1]); }
+                catch (Exception ex) { Console.Error.WriteLine(ex); code = 1; }
+                Shutdown(code);
+            });
+            return;
+        }
+
         _singleInstance = new Mutex(true, @"Local\LimitGlance.SingleInstance", out var isFirst);
         if (!isFirst)
         {
