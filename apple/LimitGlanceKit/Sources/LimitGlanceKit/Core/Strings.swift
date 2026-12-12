@@ -18,12 +18,12 @@ public enum L10n {
         return isGerman ? pair.0 : pair.1
     }
 
-    public static func t(_ key: String, _ args: CVarArg...) -> String {
-        let format = t(key).replacingOccurrences(of: "{0}", with: "%1$@")
-            .replacingOccurrences(of: "{1}", with: "%2$@")
-            .replacingOccurrences(of: "{2}", with: "%3$@")
-        let strings = args.map { "\($0)" as NSString }
-        return String(format: format, locale: locale, arguments: strings)
+    public static func t(_ key: String, _ args: CustomStringConvertible...) -> String {
+        var text = t(key)
+        for (i, arg) in args.enumerated() {
+            text = text.replacingOccurrences(of: "{\(i)}", with: arg.description)
+        }
+        return text
     }
 
     static let table: [String: (String, String)] = [

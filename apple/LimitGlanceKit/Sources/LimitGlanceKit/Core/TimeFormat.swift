@@ -60,7 +60,9 @@ public enum TimeFormat {
         f.currencySymbol = ["EUR": "€", "USD": "$", "GBP": "£"][currency] ?? currency
         f.minimumFractionDigits = 2
         f.maximumFractionDigits = 2
-        return f.string(from: NSNumber(value: minorUnits / 100)) ?? String(format: "%.2f %@", minorUnits / 100, currency)
+        let text = f.string(from: NSNumber(value: minorUnits / 100)) ?? String(format: "%.2f %@", minorUnits / 100, currency)
+        // Geschützte Leerzeichen durch normale ersetzen (einheitlich mit Windows)
+        return text.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
     }
 
     public static func percent(_ value: Double) -> String {
