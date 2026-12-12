@@ -35,7 +35,7 @@ jobs:
           APP="build/Build/Products/Debug/LimitGlance.app"
           codesign --force --deep --sign - "$APP"
           mkdir -p "$GITHUB_WORKSPACE/shots"
-          "$APP/Contents/MacOS/LimitGlance" --render-screenshots "$GITHUB_WORKSPACE/shots" &
+          "$APP/Contents/MacOS/LimitGlance" --render-screenshots "$GITHUB_WORKSPACE/shots" -AppleLanguages "(de)" -AppleLocale de_DE &
           PID=$!
           for i in $(seq 1 120); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill $PID 2>/dev/null || true
@@ -70,11 +70,11 @@ jobs:
             for S in normal critical usageBased dashboardDisabled staleError; do
               EXTRA=""
               if [ "$MODE" = light ]; then EXTRA="-renderWidgets"; fi
-              xcrun simctl launch --terminate-running-process "$UDID" "$BID" -demo "$S" $EXTRA
+              xcrun simctl launch --terminate-running-process "$UDID" "$BID" -AppleLanguages "(de)" -AppleLocale de_DE -demo "$S" $EXTRA
               sleep 7
               xcrun simctl io "$UDID" screenshot "$OUT/iphone-app-$S-$MODE.png"
             done
-            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -demo normal -demoSettings
+            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -AppleLanguages "(de)" -AppleLocale de_DE -demo normal -demoSettings
             sleep 7
             xcrun simctl io "$UDID" screenshot "$OUT/iphone-settings-$MODE.png"
           done
@@ -122,6 +122,7 @@ jobs:
       - name: Bilder nach docs/screenshots übernehmen
         run: |
           mkdir -p docs/screenshots
+          rm -f docs/screenshots/*.png
           find dl -name '*.png' -exec cp {} docs/screenshots/ \;
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

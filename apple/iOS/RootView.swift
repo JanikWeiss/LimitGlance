@@ -10,6 +10,14 @@ struct RootView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    if let org = store.snapshot?.organizationName, !org.isEmpty {
+                        Text(org)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 4)
+                    }
                     if store.isSignedIn, let snap = store.snapshot, snap.status == .limits {
                         HeroRings(snapshot: snap)
                             .padding(.top, 8)
@@ -29,11 +37,6 @@ struct RootView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("LimitGlance")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if let org = store.snapshot?.organizationName, !org.isEmpty {
-                        Text(org).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Link(destination: URL(string: "https://claude.ai/settings/usage")!) {
                         Image(systemName: "safari")
