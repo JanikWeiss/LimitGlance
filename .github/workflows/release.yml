@@ -1,0 +1,101 @@
+# Erstellt eine Veröffentlichung mit fertigen Downloads, sobald ein Versions-Tag (z. B. v0.1.0) gepusht wird.
+# Mac: LimitGlance-mac.zip (nicht notarisiert, siehe docs/MAC.md)
+# Windows: LimitGlance-windows-x64.exe und -arm64.exe (eine Datei, keine Installation)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag, z. B. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        rid: [win-x64, win-arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Version aus Tag
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "VERSION=${TAG#v}" >> $GITHUB_ENV
+      - name: Veröffentlichen
+        run: dotnet publish windows/src/LimitGlance.App -c Release -r ${{ matrix.rid }} --self-contained true -p:Version=${{ env.VERSION }} -o out
+      - name: Umbenennen
+        shell: bash
+        run: |
+          ARCH="${{ matrix.rid }}"; ARCH="${ARCH#win-}"
+          mkdir dist && cp out/LimitGlance.exe "dist/LimitGlance-windows-$ARCH.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.rid }}
+          path: dist/*
+
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version aus Tag
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "VERSION=${TAG#v}" >> $GITHUB_ENV
+      - name: Xcode
+        run: |
+          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+      - name: XcodeGen
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd apple && xcodegen generate
+      - name: Bauen (universal, ad-hoc signiert)
+        run: |
+          cd apple
+          xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlanceMac -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$VERSION" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            -quiet build
+      - name: Packen
+        run: |
+          APP="apple/build/Build/Products/Release/LimitGlance.app"
+          codesign --force --deep --sign - "$APP"
+          mkdir dist
+          ditto -c -k --keepParent "$APP" dist/LimitGlance-mac.zip
+          mkdir dmg && cp -R "$APP" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname LimitGlance -srcfolder dmg -ov -format UDZO dist/LimitGlance-mac.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: dist/*
+
+  publish:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Prüfsummen
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          gh release create "$TAG" dist/* --title "LimitGlance $TAG" --notes-file docs/RELEASE_NOTES.md --draft

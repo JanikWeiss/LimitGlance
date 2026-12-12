@@ -1,0 +1,1 @@
+{ "limit_type": "organization", "is_enabled": true, "monthly_limit": 10000, "currency": "eur", "used_credits": 21.0, "out_of_credits": false }

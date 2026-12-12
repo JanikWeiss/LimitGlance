@@ -1,0 +1,71 @@
+using System.Windows;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace LimitGlance.App;
+
+/// <summary>Farben für helles und dunkles Windows-Design. Dieselben Akzentfarben wie auf dem Mac und iPhone.</summary>
+public static class Theme
+{
+    public static readonly Color Session = Color.FromRgb(0x2B, 0xB0, 0xA6);
+    public static readonly Color Weekly = Color.FromRgb(0x6E, 0x6A, 0xF0);
+    public static readonly Color Model = Color.FromRgb(0x9B, 0x8C, 0xF5);
+    public static readonly Color Extra = Color.FromRgb(0xE5, 0x8F, 0xB0);
+    public static readonly Color Warning = Color.FromRgb(0xF5, 0xA5, 0x24);
+    public static readonly Color Critical = Color.FromRgb(0xEF, 0x44, 0x44);
+
+    public static bool IsDark { get; private set; }
+
+    /// <summary>Ist die Taskleiste dunkel? (Kann sich vom App-Design unterscheiden.)</summary>
+    public static bool TaskbarIsDark => ReadDword("SystemUsesLightTheme") is not 1;
+
+    public static Color ForSeverity(Core.Severity s, Color normal) => s switch
+    {
+        Core.Severity.Critical => Critical,
+        Core.Severity.Warning => Warning,
+        _ => normal,
+    };
+
+    public static void Apply()
+    {
+        IsDark = ReadDword("AppsUseLightTheme") is 0;
+        var r = Application.Current.Resources;
+        void Set(string key, string hex) => r[key] = Freeze(new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)));
+
+        if (IsDark)
+        {
+            Set("WindowBrush", "#202020");
+            Set("CardBrush", "#2B2B2B");
+            Set("CardBorderBrush", "#19FFFFFF");
+            Set("TextBrush", "#FFFFFF");
+            Set("SubtleTextBrush", "#B4B4B4");
+            Set("TrackBrush", "#22FFFFFF");
+            Set("HoverBrush", "#14FFFFFF");
+            Set("BannerBrush", "#3A2F1E");
+        }
+        else
+        {
+            Set("WindowBrush", "#F3F3F3");
+            Set("CardBrush", "#FFFFFF");
+            Set("CardBorderBrush", "#14000000");
+            Set("TextBrush", "#1B1B1B");
+            Set("SubtleTextBrush", "#5F5F5F");
+            Set("TrackBrush", "#16000000");
+            Set("HoverBrush", "#0C000000");
+            Set("BannerBrush", "#FFF4E5");
+        }
+        r["AccentBrush"] = Freeze(new SolidColorBrush(Session));
+    }
+
+    private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
+
+    private static int? ReadDword(string name)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return key?.GetValue(name) as int?;
+        }
+        catch { return null; }
+    }
+}

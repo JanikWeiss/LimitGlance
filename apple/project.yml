@@ -1,0 +1,160 @@
+# Xcode-Projekt für LimitGlance (Mac + iPhone + Widget).
+# Das .xcodeproj wird daraus mit XcodeGen erzeugt:  cd apple && xcodegen generate
+# (Eine fertige Version liegt bereits im Repo, siehe .github/workflows/xcodeproj.yml.)
+name: LimitGlance
+options:
+  bundleIdPrefix: io.github.limitglance
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "13.0"
+  developmentLanguage: de
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    APP_GROUP_ID: group.$(BUNDLE_ID_PREFIX).limitglance
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+packages:
+  LimitGlanceKit:
+    path: LimitGlanceKit
+
+targets:
+  # ---------- Mac: Menüleisten-App ----------
+  LimitGlanceMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: macOS
+      - path: Shared/Assets.xcassets
+    dependencies:
+      - package: LimitGlanceKit
+        product: LimitGlanceKit
+    settings:
+      base:
+        PRODUCT_NAME: LimitGlance
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).LimitGlance.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: NO
+        COMBINE_HIDPI_IMAGES: YES
+    info:
+      path: macOS/Info.plist
+      properties:
+        CFBundleDisplayName: LimitGlance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        CFBundleLocalizations: [de, en]
+        CFBundleAllowMixedLocalizations: true
+        NSHumanReadableCopyright: "MIT-Lizenz. Inoffiziell, nicht mit Anthropic verbunden."
+    entitlements:
+      path: macOS/LimitGlance.entitlements
+      properties:
+        com.apple.security.network.client: true
+
+  # ---------- iPhone-App ----------
+  LimitGlance:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: iOS
+      - path: Shared/Assets.xcassets
+    dependencies:
+      - package: LimitGlanceKit
+        product: LimitGlanceKit
+      - target: LimitGlanceWidget
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        PRODUCT_NAME: LimitGlance
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).LimitGlance
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: LimitGlance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LimitGlanceAppGroup: $(APP_GROUP_ID)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [$(PRODUCT_BUNDLE_IDENTIFIER).refresh]
+        CFBundleLocalizations: [de, en]
+        CFBundleAllowMixedLocalizations: true
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: iOS/LimitGlance.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+
+  # ---------- Widget für Home- und Sperrbildschirm ----------
+  LimitGlanceWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Widget
+    dependencies:
+      - package: LimitGlanceKit
+        product: LimitGlanceKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_NAME: LimitGlanceWidget
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).LimitGlance.Widget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: LimitGlance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LimitGlanceAppGroup: $(APP_GROUP_ID)
+        CFBundleLocalizations: [de, en]
+        CFBundleAllowMixedLocalizations: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/LimitGlanceWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+
+schemes:
+  LimitGlanceMac:
+    build:
+      targets:
+        LimitGlanceMac: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  LimitGlance:
+    build:
+      targets:
+        LimitGlance: all
+        LimitGlanceWidget: all
+    run:
+      config: Debug
+    archive:
+      config: Release

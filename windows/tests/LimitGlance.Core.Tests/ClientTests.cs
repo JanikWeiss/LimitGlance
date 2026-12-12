@@ -1,0 +1,126 @@
+using System.Net;
+using LimitGlance.Core;
+using Xunit;
+
+namespace LimitGlance.Core.Tests;
+
+public class ClientTests
+{
+    private sealed class FakeHandler : HttpMessageHandler
+    {
+        public readonly Dictionary<string, Func<HttpRequestMessage, HttpResponseMessage>> Routes = new();
+        public readonly List<HttpRequestMessage> Requests = new();
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Requests.Add(request);
+            var path = request.RequestUri!.AbsolutePath;
+            return Task.FromResult(Routes.TryGetValue(path, out var f) ? f(request) : new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{}") });
+        }
+    }
+
+    private static HttpResponseMessage Json(string body, HttpStatusCode code = HttpStatusCode.OK) =>
+        new(code) { Content = new StringContent(body) };
+
+    private static string Fixture(string name) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", name + ".json"));
+
+    [Fact]
+    public async Task PicksOrganizationWithLimitsAndRemembersIt()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations"] = _ => Json("""[{"uuid":"personal","name":"Privat"},{"uuid":"team","name":"Firma"}]""");
+        h.Routes["/api/organizations/personal/usage"] = _ => Json(Fixture("dashboard_disabled"));
+        h.Routes["/api/organizations/team/usage"] = _ => Json(Fixture("team_limits_array"));
+
+        var client = new ClaudeWebClient(h);
+        var creds = new Credentials { SessionKey = "sk-ant-sid01-test" };
+        var snap = await client.FetchSnapshotAsync(creds);
+
+        Assert.Equal(PlanStatus.Limits, snap.Status);
+        Assert.Equal("team", creds.OrganizationId);
+        Assert.Equal("Firma", snap.OrganizationName);
+        Assert.Contains(h.Requests, r => r.Headers.GetValues("Cookie").Single().Contains("sessionKey=sk-ant-sid01-test"));
+
+        // Zweiter Abruf geht direkt an die gemerkte Organisation.
+        h.Requests.Clear();
+        await client.FetchSnapshotAsync(creds);
+        Assert.DoesNotContain(h.Requests, r => r.RequestUri!.AbsolutePath == "/api/organizations");
+    }
+
+    [Fact]
+    public async Task UnauthorizedIsReported()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations"] = _ => Json("""{"type":"error","error":{"type":"permission_error"}}""", HttpStatusCode.Forbidden);
+        var client = new ClaudeWebClient(h);
+        var e = await Assert.ThrowsAsync<UsageException>(() => client.FetchSnapshotAsync(new Credentials { SessionKey = "x" }));
+        Assert.True(e.RequiresSignIn);
+    }
+
+    [Fact]
+    public async Task CloudflareHtmlUsesBrowserFallback()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations/o/usage"] = _ => Json("<!DOCTYPE html><html>Just a moment...</html>", HttpStatusCode.Forbidden);
+        var browser = new FakeBrowser(Fixture("pro_basic"));
+        var client = new ClaudeWebClient(h, browser);
+        var snap = await client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" });
+        Assert.Equal(42, snap.Session!.Percent);
+        Assert.Equal("https://claude.ai/api/organizations/o/usage", browser.LastUrl);
+    }
+
+    [Fact]
+    public async Task RateLimitCarriesRetryAfter()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations/o/usage"] = _ =>
+        {
+            var r = Json("{}", HttpStatusCode.TooManyRequests);
+            r.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(120));
+            return r;
+        };
+        var client = new ClaudeWebClient(h);
+        var e = await Assert.ThrowsAsync<UsageException>(() => client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" }));
+        Assert.Equal(UsageErrorKind.RateLimited, e.Kind);
+        Assert.Equal(TimeSpan.FromSeconds(120), e.RetryAfter);
+    }
+
+    [Fact]
+    public async Task ForbiddenOnEveryOrgMeansDashboardDisabled()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations"] = _ => Json("""[{"uuid":"t","name":"Firma"}]""");
+        h.Routes["/api/organizations/t/usage"] = _ => Json("""{"error":{"type":"permission_error"}}""", HttpStatusCode.Forbidden);
+        var client = new ClaudeWebClient(h);
+        var snap = await client.FetchSnapshotAsync(new Credentials { SessionKey = "x" });
+        Assert.Equal(PlanStatus.DashboardDisabled, snap.Status);
+    }
+
+    [Fact]
+    public void SetCookieUpdatesSessionAndCloudflareCookies()
+    {
+        var creds = new Credentials { SessionKey = "old" };
+        ClaudeWebClient.ApplySetCookieHeaders(creds, new[]
+        {
+            "sessionKey=new-value; Path=/; Secure; HttpOnly",
+            "cf_clearance=abc; Path=/; Domain=.claude.ai",
+            "ajs_user_id=tracking; Path=/",
+            "__cf_bm=; Max-Age=0",
+        });
+        Assert.Equal("new-value", creds.SessionKey);
+        Assert.Equal("abc", creds.Cookies["cf_clearance"]);
+        Assert.False(creds.Cookies.ContainsKey("ajs_user_id"));
+        Assert.Equal("sessionKey=new-value; cf_clearance=abc", creds.CookieHeader());
+    }
+
+    private sealed class FakeBrowser(string body) : IBrowserFetcher
+    {
+        public string? LastUrl;
+        public Task<(int Status, string Body)> FetchAsync(string url, CancellationToken ct)
+        {
+            LastUrl = url;
+            return Task.FromResult((200, body));
+        }
+    }
+}

@@ -1,0 +1,175 @@
+using System.Windows;
+using LimitGlance.Core;
+
+namespace LimitGlance.App.Services;
+
+/// <summary>
+/// Hält den aktuellen Stand und aktualisiert ihn im Hintergrund (Intervall aus den Einstellungen,
+/// bei Fehlern mit wachsender Pause, kurz nach jedem Reset einmal extra).
+/// </summary>
+public sealed class UsageService
+{
+    private readonly ClaudeWebClient _client;
+    private readonly RefreshPolicy _policy = new();
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private CancellationTokenSource? _loopCts;
+    private DateTimeOffset _lastManualRefresh = DateTimeOffset.MinValue;
+
+    public Credentials? Credentials { get; private set; }
+    public UsageSnapshot? Snapshot { get; private set; }
+    public UsageException? LastError { get; private set; }
+    public bool IsRefreshing { get; private set; }
+    public AppSettings Settings { get; }
+    public NotificationPlanner Notifications { get; } = new();
+
+    /// <summary>Wird auf dem UI-Thread ausgelöst, wenn sich etwas geändert hat.</summary>
+    public event Action? Changed;
+    public event Action<PlannedNotification>? NotificationDue;
+
+    public UsageService(AppSettings settings)
+    {
+        Settings = settings;
+        Credentials = Storage.LoadCredentials();
+        Snapshot = Credentials is null ? null : Storage.LoadSnapshot();
+        _client = new ClaudeWebClient(browserFallback: new WebViewFetcher(() => Credentials));
+        ApplySettings();
+        Notifications.Restore(settings.SentNotificationKeys);
+    }
+
+    public bool IsSignedIn => Credentials?.IsValid == true;
+
+    public void ApplySettings()
+    {
+        _policy.Interval = TimeSpan.FromMinutes(Math.Max(1, Settings.IntervalMinutes));
+        Notifications.NotifySession = Settings.NotifySession;
+        Notifications.NotifyWeekly = Settings.NotifyWeekly;
+        Notifications.NotifyReset = Settings.NotifyReset;
+    }
+
+    public void Start()
+    {
+        _loopCts?.Cancel();
+        _loopCts = new CancellationTokenSource();
+        _ = LoopAsync(_loopCts.Token);
+    }
+
+    private async Task LoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            if (IsSignedIn) await RefreshAsync();
+            var delay = _policy.NextDelay(Snapshot, DateTimeOffset.UtcNow, LastError);
+            try { await Task.Delay(delay, ct); }
+            catch (TaskCanceledException) { return; }
+        }
+    }
+
+    /// <summary>Manuelles Aktualisieren (höchstens alle 10 Sekunden).</summary>
+    public async Task RefreshNowAsync()
+    {
+        if (DateTimeOffset.UtcNow - _lastManualRefresh < TimeSpan.FromSeconds(10)) return;
+        _lastManualRefresh = DateTimeOffset.UtcNow;
+        await RefreshAsync();
+    }
+
+    /// <summary>Startet die Schleife neu, z. B. nach dem Aufwachen aus dem Standby.</summary>
+    public void Kick() => Start();
+
+    public async Task RefreshAsync()
+    {
+        if (!await _gate.WaitAsync(0)) return;
+        try
+        {
+            if (Credentials is not { IsValid: true } creds) return;
+            IsRefreshing = true;
+            RaiseChanged();
+            try
+            {
+                var snap = await _client.FetchSnapshotAsync(creds);
+                Snapshot = snap;
+                LastError = null;
+                _policy.RecordSuccess();
+                Storage.SaveSnapshot(snap);
+                foreach (var n in Notifications.Evaluate(snap, DateTimeOffset.UtcNow))
+                    Application.Current.Dispatcher.Invoke(() => NotificationDue?.Invoke(n));
+                Settings.SentNotificationKeys = Notifications.SentKeys.TakeLast(50).ToList();
+                Storage.SaveSettings(Settings);
+            }
+            catch (UsageException e)
+            {
+                LastError = e;
+                _policy.RecordFailure();
+            }
+            catch (Exception e)
+            {
+                LastError = new UsageException(UsageErrorKind.Network, e.Message, inner: e);
+                _policy.RecordFailure();
+            }
+            finally
+            {
+                // Cookies können sich geändert haben (erneuerter sessionKey, Cloudflare).
+                if (Credentials is not null) Storage.SaveCredentials(Credentials);
+                IsRefreshing = false;
+            }
+            RaiseChanged();
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public void SignIn(Credentials creds, UsageSnapshot? firstSnapshot)
+    {
+        Credentials = creds;
+        Storage.SaveCredentials(creds);
+        if (firstSnapshot is not null)
+        {
+            Snapshot = firstSnapshot;
+            Storage.SaveSnapshot(firstSnapshot);
+        }
+        LastError = null;
+        _policy.RecordSuccess();
+        RaiseChanged();
+        Start();
+    }
+
+    public void SignOut()
+    {
+        Credentials = null;
+        Snapshot = null;
+        LastError = null;
+        Storage.SaveCredentials(null);
+        // Browserdaten des Login-Fensters löschen, damit die nächste Anmeldung frisch beginnt.
+        try { if (System.IO.Directory.Exists(Storage.WebViewFolder)) System.IO.Directory.Delete(Storage.WebViewFolder, true); }
+        catch { /* wird ggf. noch benutzt; beim nächsten Login egal */ }
+        RaiseChanged();
+    }
+
+    public async Task<IReadOnlyList<Organization>> LoadOrganizationsAsync()
+    {
+        if (Credentials is not { IsValid: true } creds) return Array.Empty<Organization>();
+        return await _client.GetOrganizationsAsync(creds);
+    }
+
+    public async Task SwitchOrganizationAsync(Organization org)
+    {
+        if (Credentials is null) return;
+        Credentials.OrganizationId = org.Uuid;
+        Credentials.OrganizationName = org.Name;
+        Storage.SaveCredentials(Credentials);
+        _lastManualRefresh = DateTimeOffset.MinValue;
+        await RefreshAsync();
+    }
+
+    /// <summary>Prüft neue Anmeldedaten (vom Login-Fenster) und liefert den ersten Stand.</summary>
+    public Task<UsageSnapshot> ValidateAsync(Credentials creds) => _client.FetchSnapshotAsync(creds);
+
+    private void RaiseChanged()
+    {
+        var d = Application.Current?.Dispatcher;
+        if (d is null) return;
+        if (d.CheckAccess()) Changed?.Invoke();
+        else d.BeginInvoke(() => Changed?.Invoke());
+    }
+}

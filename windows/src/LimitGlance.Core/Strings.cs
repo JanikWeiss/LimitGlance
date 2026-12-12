@@ -1,0 +1,128 @@
+using System.Globalization;
+
+namespace LimitGlance.Core;
+
+/// <summary>
+/// Alle Texte der Windows-App auf Deutsch und Englisch.
+/// Die Apple-Apps verwenden dieselben Schlüssel (apple/LimitGlanceKit/.../Strings.swift).
+/// </summary>
+public static class Strings
+{
+    private static bool? _germanOverride;
+
+    /// <summary>Erzwingt eine Sprache (für Tests). null = Systemsprache.</summary>
+    public static void OverrideGerman(bool? german) => _germanOverride = german;
+
+    public static bool IsGerman =>
+        _germanOverride ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
+
+    public static CultureInfo Culture => IsGerman ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.CurrentCulture;
+
+    private static readonly Dictionary<string, (string De, string En)> Table = new()
+    {
+        ["app.name"] = ("LimitGlance", "LimitGlance"),
+        ["app.tagline"] = ("Deine Claude-Limits auf einen Blick", "Your Claude limits at a glance"),
+        ["app.disclaimer"] = ("Inoffiziell. Nicht mit Anthropic verbunden.", "Unofficial. Not affiliated with Anthropic."),
+
+        ["limit.session"] = ("5-Stunden-Fenster", "5-hour window"),
+        ["limit.session.short"] = ("5 Std.", "5h"),
+        ["limit.weekly"] = ("Wochenlimit", "Weekly limit"),
+        ["limit.weekly.short"] = ("Woche", "Week"),
+        ["limit.model"] = ("{0} · Woche", "{0} · weekly"),
+        ["limit.models.header"] = ("Modelle", "Models"),
+
+        ["reset.in"] = ("Reset in {0}", "Resets in {0}"),
+        ["reset.at"] = ("{0}", "{0}"),
+        ["reset.now"] = ("Wird zurückgesetzt …", "Resetting …"),
+        ["reset.notStarted"] = ("Startet mit der nächsten Nachricht", "Starts with your next message"),
+        ["reset.tomorrow"] = ("morgen {0}", "tomorrow {0}"),
+        ["reset.today"] = ("heute {0}", "today {0}"),
+
+        ["updated.ago"] = ("Aktualisiert vor {0}", "Updated {0} ago"),
+        ["updated.justNow"] = ("Gerade aktualisiert", "Updated just now"),
+        ["updated.never"] = ("Noch keine Daten", "No data yet"),
+        ["updated.refreshing"] = ("Wird aktualisiert …", "Refreshing …"),
+
+        ["pace.ahead"] = ("Schneller als die Zeit", "Ahead of pace"),
+        ["pace.onTrack"] = ("Im Rahmen", "On track"),
+
+        ["extra.title"] = ("Zusatznutzung", "Extra usage"),
+        ["extra.ofLimit"] = ("{0} von {1}", "{0} of {1}"),
+        ["extra.noLimit"] = ("{0} · ohne Obergrenze", "{0} · no cap"),
+
+        ["status.noWindowLimits.title"] = ("Keine Zeitlimits", "No time-based limits"),
+        ["status.noWindowLimits.body"] = ("Dein Plan wird nach Nutzung abgerechnet. Es gibt kein 5-Stunden- und kein Wochenlimit, nur Ausgaben.",
+                                          "Your plan is billed by usage. There is no 5-hour or weekly limit, only spend."),
+        ["status.dashboardDisabled.title"] = ("Nutzungsdaten nicht freigegeben", "Usage data not shared"),
+        ["status.dashboardDisabled.body"] = ("Bei Team- und Enterprise-Konten muss ein Admin das Nutzungs-Dashboard für Mitglieder einschalten.",
+                                             "On Team and Enterprise plans an admin has to enable the usage dashboard for members."),
+        ["status.noData.title"] = ("Keine Nutzungsdaten", "No usage data"),
+        ["status.noData.body"] = ("claude.ai liefert für dieses Konto keine Limits, zum Beispiel beim kostenlosen Plan.",
+                                  "claude.ai returns no limits for this account, for example on the free plan."),
+
+        ["error.notSignedIn"] = ("Nicht angemeldet", "Not signed in"),
+        ["error.unauthorized"] = ("Anmeldung abgelaufen. Bitte neu anmelden.", "Session expired. Please sign in again."),
+        ["error.cloudflare"] = ("claude.ai hat die Anfrage kurz blockiert. Neuer Versuch folgt automatisch.", "claude.ai briefly blocked the request. Retrying automatically."),
+        ["error.rateLimited"] = ("Zu viele Anfragen. Nächster Versuch in {0}.", "Too many requests. Next try in {0}."),
+        ["error.network"] = ("Keine Verbindung zu claude.ai", "Can't reach claude.ai"),
+        ["error.server"] = ("claude.ai antwortet mit Fehler {0}", "claude.ai responded with error {0}"),
+        ["error.decoding"] = ("Antwort von claude.ai nicht lesbar. Eventuell hat sich die Seite geändert.", "Couldn't read claude.ai's response. The site may have changed."),
+        ["error.noOrganization"] = ("Kein Konto mit Nutzungsdaten gefunden", "No account with usage data found"),
+        ["error.staleData"] = ("Zeige letzte bekannte Werte", "Showing last known values"),
+
+        ["action.signIn"] = ("Bei claude.ai anmelden", "Sign in to claude.ai"),
+        ["action.signOut"] = ("Abmelden", "Sign out"),
+        ["action.refresh"] = ("Aktualisieren", "Refresh"),
+        ["action.settings"] = ("Einstellungen …", "Settings …"),
+        ["action.quit"] = ("Beenden", "Quit"),
+        ["action.openUsagePage"] = ("Nutzung auf claude.ai öffnen", "Open usage on claude.ai"),
+        ["action.open"] = ("Öffnen", "Open"),
+
+        ["login.title"] = ("Bei claude.ai anmelden", "Sign in to claude.ai"),
+        ["login.hint"] = ("Melde dich wie gewohnt an. Das Fenster schließt sich danach von selbst. Falls die Google-Anmeldung hier nicht klappt: „Mit E-Mail fortfahren“ und den Code aus der Mail eingeben.",
+                          "Sign in as usual. This window closes by itself afterwards. If Google sign-in doesn't work here, choose “Continue with email” and enter the code from the mail."),
+        ["login.validating"] = ("Anmeldung erkannt, prüfe Zugang …", "Signed in, checking access …"),
+        ["login.success"] = ("Angemeldet als {0}", "Signed in as {0}"),
+        ["login.manual"] = ("Session-Key manuell eingeben", "Enter session key manually"),
+        ["login.manual.hint"] = ("Nur für Fortgeschrittene: Wert des Cookies „sessionKey“ von claude.ai (beginnt mit sk-ant-sid).",
+                                 "Advanced: value of the claude.ai cookie “sessionKey” (starts with sk-ant-sid)."),
+
+        ["settings.title"] = ("Einstellungen", "Settings"),
+        ["settings.general"] = ("Allgemein", "General"),
+        ["settings.autostart"] = ("Beim Anmelden starten", "Launch at login"),
+        ["settings.interval"] = ("Aktualisieren alle", "Refresh every"),
+        ["settings.interval.minutes"] = ("{0} Min.", "{0} min"),
+        ["settings.trayStyle"] = ("Symbol zeigt", "Icon shows"),
+        ["settings.trayStyle.bars"] = ("Zwei Balken", "Two bars"),
+        ["settings.trayStyle.number"] = ("Prozentzahl (5 Std.)", "Percentage (5h)"),
+        ["settings.notifications"] = ("Benachrichtigungen", "Notifications"),
+        ["settings.notify.session"] = ("Bei 90 % im 5-Stunden-Fenster", "At 90 % of the 5-hour window"),
+        ["settings.notify.weekly"] = ("Bei 75 % und 90 % des Wochenlimits", "At 75 % and 90 % of the weekly limit"),
+        ["settings.notify.reset"] = ("Wenn ein volles Limit wieder frei ist", "When a maxed-out limit resets"),
+        ["settings.account"] = ("Konto", "Account"),
+        ["settings.organization"] = ("Organisation", "Organization"),
+        ["settings.about"] = ("Über", "About"),
+
+        ["notify.threshold.title"] = ("{0}: {1} % verbraucht", "{0}: {1} % used"),
+        ["notify.threshold.body"] = ("Reset in {0}.", "Resets in {0}."),
+        ["notify.reset.title"] = ("{0} ist wieder frei", "{0} has reset"),
+        ["notify.reset.body"] = ("Du kannst wieder loslegen.", "You're good to go again."),
+
+        ["unit.lessThanMinute"] = ("< 1 Min.", "< 1 min"),
+        ["unit.minutes"] = ("{0} Min.", "{0} min"),
+        ["unit.hours"] = ("{0} Std.", "{0} h"),
+        ["unit.days"] = ("{0} T.", "{0} d"),
+    };
+
+    public static string T(string key)
+    {
+        if (!Table.TryGetValue(key, out var v)) return key;
+        return IsGerman ? v.De : v.En;
+    }
+
+    public static string T(string key, params object[] args) =>
+        string.Format(Culture, T(key), args);
+
+    /// <summary>Alle Schlüssel (für den Test, dass Swift- und C#-Tabelle gleich sind).</summary>
+    public static IEnumerable<string> Keys => Table.Keys;
+}

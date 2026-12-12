@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Xcode / Swift
+apple/build/
+apple/**/DerivedData/
+apple/LimitGlanceKit/.build/
+apple/LimitGlanceKit/.swiftpm/
+*.xcuserstate
+xcuserdata/
+apple/Config/Signing.local.xcconfig
+
+# Sonstiges
+.DS_Store
+Thumbs.db
+dist/

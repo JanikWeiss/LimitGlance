@@ -1,0 +1,154 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using H.NotifyIcon;
+using H.NotifyIcon.Core;
+using LimitGlance.App.Services;
+using LimitGlance.App.Views;
+using Microsoft.Win32;
+using static LimitGlance.Core.Strings;
+
+namespace LimitGlance.App;
+
+/// <summary>
+/// Einstiegspunkt: Die App hat kein Hauptfenster, nur das Symbol unten rechts in der Taskleiste.
+/// Linksklick öffnet das Popup, Rechtsklick das Menü.
+/// </summary>
+public partial class App : Application
+{
+    private Mutex? _singleInstance;
+    private TaskbarIcon? _tray;
+    private UsageService? _service;
+    private FlyoutWindow? _flyout;
+    private SettingsWindow? _settings;
+    private LoginWindow? _login;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _singleInstance = new Mutex(true, @"Local\LimitGlance.SingleInstance", out var isFirst);
+        if (!isFirst)
+        {
+            Shutdown();
+            return;
+        }
+
+        Theme.Apply();
+        var settings = Storage.LoadSettings();
+        _service = new UsageService(settings);
+        _flyout = new FlyoutWindow(_service);
+        _flyout.SignInRequested += ShowLogin;
+        _flyout.SettingsRequested += ShowSettings;
+
+        _tray = new TaskbarIcon
+        {
+            ToolTipText = "LimitGlance",
+            NoLeftClickDelay = true,
+            ContextMenu = BuildMenu(),
+        };
+        _tray.TrayLeftMouseUp += (_, _) => ToggleFlyout();
+        _tray.ForceCreate(enablesEfficiencyMode: false);
+
+        _service.Changed += UpdateTray;
+        _service.NotificationDue += n =>
+            _tray?.ShowNotification(n.Title, n.Body, NotificationIcon.Info);
+        UpdateTray();
+
+        SystemEvents.PowerModeChanged += (_, args) =>
+        {
+            if (args.Mode == PowerModes.Resume) Dispatcher.BeginInvoke(() => _service.Kick());
+        };
+        SystemEvents.UserPreferenceChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            Theme.Apply();
+            UpdateTray();
+        });
+
+        // Das Symbol jede Minute neu zeichnen (z. B. fällt der Balken nach einem Reset auf 0).
+        var redraw = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        redraw.Tick += (_, _) => UpdateTray();
+        redraw.Start();
+
+        _service.Start();
+
+        if (!_service.IsSignedIn)
+        {
+            // Beim ersten Start direkt anmelden lassen.
+            ShowLogin();
+        }
+        else if (!settings.FirstRunDone)
+        {
+            settings.FirstRunDone = true;
+            Storage.SaveSettings(settings);
+        }
+    }
+
+    private ContextMenu BuildMenu()
+    {
+        var menu = new ContextMenu();
+        MenuItem Item(string text, Action action)
+        {
+            var mi = new MenuItem { Header = text };
+            mi.Click += (_, _) => action();
+            return mi;
+        }
+        menu.Items.Add(Item(T("action.refresh"), () => _ = _service?.RefreshNowAsync()));
+        menu.Items.Add(Item(T("action.openUsagePage"), () =>
+            Process.Start(new ProcessStartInfo("https://claude.ai/settings/usage") { UseShellExecute = true })));
+        menu.Items.Add(Item(T("action.settings"), ShowSettings));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item(T("action.quit"), Quit));
+        return menu;
+    }
+
+    private void ToggleFlyout()
+    {
+        if (_flyout is null) return;
+        if (_flyout.IsVisible) _flyout.HideFlyout();
+        else if (!_flyout.JustHidden) _flyout.ShowFlyout();
+    }
+
+    private void UpdateTray()
+    {
+        if (_tray is null || _service is null) return;
+        _tray.IconSource = TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
+            _service.IsSignedIn, _service.LastError is not null);
+        _tray.ToolTipText = FlyoutViewModel.Tooltip(_service);
+    }
+
+    private void ShowLogin()
+    {
+        if (_service is null) return;
+        if (_login is not null) { _login.Activate(); return; }
+        _login = new LoginWindow(_service);
+        _login.Closed += (_, _) => _login = null;
+        _login.ShowDialog();
+        if (_service.IsSignedIn) _flyout?.ShowFlyout();
+    }
+
+    private void ShowSettings()
+    {
+        if (_service is null) return;
+        if (_settings is not null) { _settings.Activate(); return; }
+        _settings = new SettingsWindow(_service);
+        _settings.SettingsChanged += () => { UpdateTray(); _service.Kick(); };
+        _settings.SignedOut += UpdateTray;
+        _settings.Closed += (_, _) => _settings = null;
+        _settings.Show();
+        _settings.Activate();
+    }
+
+    private void Quit()
+    {
+        _tray?.Dispose();
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _tray?.Dispose();
+        _singleInstance?.Dispose();
+        base.OnExit(e);
+    }
+}

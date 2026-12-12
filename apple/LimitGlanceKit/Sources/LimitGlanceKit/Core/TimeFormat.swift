@@ -1,0 +1,69 @@
+import Foundation
+
+/// Formatiert Restzeiten und Reset-Zeitpunkte. Gleiches Verhalten wie TimeFormat.cs.
+public enum TimeFormat {
+    /// "2 Std. 14 Min." bzw. "3 T. 4 Std." – höchstens zwei Einheiten, auf ganze Minuten aufgerundet.
+    public static func duration(_ interval: TimeInterval) -> String {
+        if interval < 60 { return L10n.t("unit.lessThanMinute") }
+        let totalMinutes = Int((interval / 60).rounded(.up))
+        let days = totalMinutes / (24 * 60)
+        let hours = totalMinutes % (24 * 60) / 60
+        let minutes = totalMinutes % 60
+        if days > 0 {
+            return hours > 0 ? "\(L10n.t("unit.days", days)) \(L10n.t("unit.hours", hours))" : L10n.t("unit.days", days)
+        }
+        if hours > 0 {
+            return minutes > 0 ? "\(L10n.t("unit.hours", hours)) \(L10n.t("unit.minutes", minutes))" : L10n.t("unit.hours", hours)
+        }
+        return L10n.t("unit.minutes", minutes)
+    }
+
+    /// "heute 18:20", "morgen 09:00" oder "Mo. 09:00".
+    public static func resetMoment(_ reset: Date, now: Date, timeZone: TimeZone = .current) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        let time = DateFormatter()
+        time.locale = L10n.locale
+        time.timeZone = timeZone
+        if L10n.isGerman { time.dateFormat = "HH:mm" } else { time.timeStyle = .short; time.dateStyle = .none }
+        let timeText = time.string(from: reset)
+
+        let dayDiff = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: reset)).day ?? 0
+        if dayDiff <= 0 { return L10n.t("reset.today", timeText) }
+        if dayDiff == 1 { return L10n.t("reset.tomorrow", timeText) }
+        let wd = DateFormatter()
+        wd.locale = L10n.locale
+        wd.timeZone = timeZone
+        wd.dateFormat = "EEE"
+        var weekday = wd.string(from: reset)
+        if L10n.isGerman, !weekday.hasSuffix(".") { weekday += "." }
+        return "\(weekday) \(timeText)"
+    }
+
+    /// "Reset in 2 Std. 14 Min. · heute 18:20"
+    public static func resetLine(_ limit: UsageLimit, now: Date, timeZone: TimeZone = .current) -> String {
+        guard let reset = limit.resetsAt else { return L10n.t("reset.notStarted") }
+        if reset <= now { return L10n.t("reset.now") }
+        return "\(L10n.t("reset.in", duration(reset.timeIntervalSince(now)))) · \(resetMoment(reset, now: now, timeZone: timeZone))"
+    }
+
+    public static func updatedAgo(_ fetchedAt: Date, now: Date) -> String {
+        let age = now.timeIntervalSince(fetchedAt)
+        return age < 60 ? L10n.t("updated.justNow") : L10n.t("updated.ago", duration(age))
+    }
+
+    public static func money(_ minorUnits: Double, currency: String) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .currency
+        f.locale = L10n.locale
+        f.currencyCode = currency
+        f.currencySymbol = ["EUR": "€", "USD": "$", "GBP": "£"][currency] ?? currency
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return f.string(from: NSNumber(value: minorUnits / 100)) ?? String(format: "%.2f %@", minorUnits / 100, currency)
+    }
+
+    public static func percent(_ value: Double) -> String {
+        "\(Int(value.rounded())) %"
+    }
+}

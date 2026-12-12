@@ -1,0 +1,24 @@
+# Prüft die gemeinsame Logik (Tests) und baut die Windows-App.
+# Läuft auf Linux, weil das am wenigsten GitHub-Actions-Minuten kostet.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", "fixtures/**", "apple/LimitGlanceKit/Sources/LimitGlanceKit/Core/Strings.swift", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", "fixtures/**"]
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Tests
+        run: dotnet test windows/tests/LimitGlance.Core.Tests -c Release
+      - name: Windows-App bauen (Kontrolle)
+        run: dotnet build windows/src/LimitGlance.App -c Release -r win-x64

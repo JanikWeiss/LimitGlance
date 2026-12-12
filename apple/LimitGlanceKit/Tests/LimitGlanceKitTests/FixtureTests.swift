@@ -1,0 +1,146 @@
+import XCTest
+@testable import LimitGlanceKit
+
+/// Prüft den Parser gegen dieselben Testdaten wie die Windows-Version (fixtures/expected.json).
+final class FixtureTests: XCTestCase {
+    static let root: URL = {
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { url.deleteLastPathComponent() }
+        return url
+    }()
+
+    private func data(_ name: String) throws -> Data {
+        try Data(contentsOf: Self.root.appendingPathComponent("fixtures/\(name).json"))
+    }
+
+    private func expected() throws -> [String: Any] {
+        try JSONSerialization.jsonObject(with: data("expected")) as! [String: Any]
+    }
+
+    private func statusName(_ s: PlanStatus) -> String { s.rawValue }
+
+    func testAllUsageFixtures() throws {
+        let exp = try expected()
+        for name in ["pro_basic", "team_limits_array", "max_with_models", "enterprise_usage_based", "dashboard_disabled", "ultra_no_session"] {
+            let snap = try UsageParser.parseUsage(data(name), fetchedAt: Date())
+            let e = exp[name] as! [String: Any]
+            XCTAssertEqual(statusName(snap.status), e["status"] as? String, name)
+            assertLimit(e["session"], snap.session, name + ".session")
+            assertLimit(e["weekly"], snap.weekly, name + ".weekly")
+            let models = e["models"] as! [[String: Any]]
+            XCTAssertEqual(models.count, snap.models.count, name + ".models")
+            for (m, actual) in zip(models, snap.models) {
+                XCTAssertEqual(m["name"] as? String, actual.name, name)
+                assertLimit(m, actual, name + ".model")
+            }
+            assertExtra(e["extra"], snap.extra, name + ".extra")
+        }
+    }
+
+    func testOverageEndpoint() throws {
+        let exp = try expected()["overage_spend_limit"] as! [String: Any]
+        assertExtra(exp["extra"], UsageParser.parseExtra(try data("overage_spend_limit")), "overage")
+    }
+
+    func testOrganizations() throws {
+        let json = #"[{"uuid":"a","name":"Privat","capabilities":["chat"]},{"uuid":"b","name":"Firma"},{"name":"kaputt"}]"#
+        let orgs = try UsageParser.parseOrganizations(Data(json.utf8))
+        XCTAssertEqual(orgs.map(\.uuid), ["a", "b"])
+    }
+
+    private func assertLimit(_ exp: Any?, _ actual: UsageLimit?, _ label: String) {
+        guard let e = exp as? [String: Any] else {
+            XCTAssertNil(actual, label)
+            return
+        }
+        guard let actual else { return XCTFail("\(label) fehlt") }
+        XCTAssertEqual(e["percent"] as? Double ?? -1, actual.percent, accuracy: 0.001, label)
+        if let reset = e["resetsAt"] as? String {
+            XCTAssertEqual(reset, actual.resetsAt.map(IsoDate.format), label)
+        } else {
+            XCTAssertNil(actual.resetsAt, label)
+        }
+    }
+
+    private func assertExtra(_ exp: Any?, _ actual: ExtraUsage?, _ label: String) {
+        guard let e = exp as? [String: Any] else {
+            XCTAssertNil(actual, label)
+            return
+        }
+        guard let actual else { return XCTFail("\(label) fehlt") }
+        XCTAssertEqual(e["currency"] as? String, actual.currency, label)
+        XCTAssertEqual(e["usedMinor"] as? Double, actual.usedMinor, label)
+        XCTAssertEqual(e["limitMinor"] as? Double, actual.limitMinor, label)
+    }
+}
+
+final class FormatAndPolicyTests: XCTestCase {
+    let berlin = TimeZone(identifier: "Europe/Berlin")!
+    let now = IsoDate.parse("2026-12-12T16:00:00Z")!
+
+    override func setUp() { L10n.germanOverride = true }
+    override func tearDown() { L10n.germanOverride = nil }
+
+    func testDurations() {
+        XCTAssertEqual(TimeFormat.duration(30), "< 1 Min.")
+        XCTAssertEqual(TimeFormat.duration(61), "2 Min.")
+        XCTAssertEqual(TimeFormat.duration(2 * 3600 + 14 * 60), "2 Std. 14 Min.")
+        XCTAssertEqual(TimeFormat.duration(3 * 86400 + 4 * 3600), "3 T. 4 Std.")
+    }
+
+    func testResetMoments() {
+        XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-12T18:20:00Z")!, now: now, timeZone: berlin), "heute 19:20")
+        XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-13T08:00:00Z")!, now: now, timeZone: berlin), "morgen 09:00")
+        XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-15T09:00:00Z")!, now: now, timeZone: berlin), "Di. 10:00")
+    }
+
+    func testMoney() {
+        XCTAssertEqual(TimeFormat.money(1240, currency: "EUR"), "12,40 €")
+    }
+
+    func testPace() {
+        let l = UsageLimit(kind: .session, percent: 95, resetsAt: now.addingTimeInterval(3600))
+        XCTAssertEqual(l.elapsedFraction(at: now)!, 0.8, accuracy: 0.001)
+        XCTAssertTrue(l.isAheadOfPace(at: now))
+        XCTAssertEqual(UsageLimit(kind: .session, percent: 80, resetsAt: now.addingTimeInterval(-1)).effectivePercent(at: now), 0)
+    }
+
+    func testRefreshPolicy() {
+        var p = RefreshPolicy(interval: 120)
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now), 120)
+        p.recordFailure(); p.recordFailure()
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .network("x")), 240)
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .rateLimited(retryAfter: 600)), 600)
+    }
+
+    func testNotifications() {
+        var n = NotificationPlanner()
+        func snap(_ p: Double, _ reset: Date) -> UsageSnapshot {
+            UsageSnapshot(fetchedAt: now, status: .limits, session: UsageLimit(kind: .session, percent: p, resetsAt: reset),
+                          weekly: nil, models: [], extra: nil)
+        }
+        let r = now.addingTimeInterval(3600)
+        XCTAssertTrue(n.evaluate(snap(50, r), now: now).isEmpty)
+        let first = n.evaluate(snap(91, r), now: now)
+        XCTAssertEqual(first.map(\.title), ["5-Stunden-Fenster: 91 % verbraucht"])
+        XCTAssertTrue(n.evaluate(snap(95, r), now: now).isEmpty)
+    }
+
+    func testCookieUpdates() {
+        var c = Credentials(sessionKey: "old")
+        let url = URL(string: "https://claude.ai/api/organizations")!
+        let cookies = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": "sessionKey=new; Path=/; Secure, cf_clearance=abc; Path=/"], for: url)
+        c.apply(responseCookies: cookies)
+        XCTAssertEqual(c.sessionKey, "new")
+        XCTAssertEqual(c.cookies["cf_clearance"], "abc")
+        XCTAssertEqual(c.cookieHeader, "sessionKey=new; cf_clearance=abc")
+    }
+
+    func testClassify() {
+        XCTAssertNil(ClaudeWebClient.classify(status: 200, body: Data("{}".utf8), retryAfter: nil))
+        XCTAssertEqual(ClaudeWebClient.classify(status: 403, body: Data("<!DOCTYPE html>".utf8), retryAfter: nil), .cloudflare)
+        XCTAssertEqual(ClaudeWebClient.classify(status: 401, body: Data(), retryAfter: nil), .unauthorized)
+        XCTAssertEqual(ClaudeWebClient.classify(status: 403, body: Data("{\"error\":{\"type\":\"permission_error\"}}".utf8), retryAfter: nil), .server(403))
+        XCTAssertEqual(ClaudeWebClient.classify(status: 429, body: Data(), retryAfter: 30), .rateLimited(retryAfter: 30))
+    }
+}

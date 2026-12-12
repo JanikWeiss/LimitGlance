@@ -1,0 +1,12 @@
+{
+  "five_hour": { "utilization": 73.5, "resets_at": "2026-12-12T20:00:00Z" },
+  "seven_day": { "utilization": 55, "resets_at": "2026-12-16T12:00:00Z" },
+  "seven_day_opus": null,
+  "seven_day_sonnet": { "utilization": 30, "resets_at": "2026-12-16T12:00:00Z" },
+  "limits": [
+    { "kind": "session", "group": "session", "percent": 73.5, "resets_at": "2026-12-12T20:00:00Z", "scope": null },
+    { "kind": "weekly_scoped", "group": "weekly", "percent": 8, "resets_at": "2026-12-16T12:00:00Z",
+      "scope": { "model": { "display_name": "Opus" } } }
+  ],
+  "extra_usage": { "is_enabled": true, "monthly_limit": 5000, "used_credits": 1240.0, "currency": "EUR" }
+}

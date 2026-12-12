@@ -1,0 +1,57 @@
+# Erzeugt das Xcode-Projekt, führt die Swift-Tests aus und baut Mac- und iPhone-App ohne Signatur.
+# macOS-Runner sind teuer (zählen 10-fach), deshalb nur bei Änderungen unter apple/ oder per Hand.
+name: Apple
+
+on:
+  push:
+    branches: [main]
+    paths: ["apple/**", "fixtures/**", ".github/workflows/apple.yml"]
+  pull_request:
+    paths: ["apple/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode-Version
+        run: |
+          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+
+      - name: XcodeGen
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd apple && xcodegen generate
+
+      - name: Swift-Tests (gemeinsame Logik)
+        run: cd apple/LimitGlanceKit && swift test
+
+      - name: Mac-App bauen
+        run: |
+          cd apple
+          xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlanceMac -configuration Debug \
+            -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO -quiet build
+
+      - name: iPhone-App und Widget bauen (Simulator)
+        run: |
+          cd apple
+          xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlance -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
+
+      - name: Erzeugtes Xcode-Projekt ins Repo übernehmen
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple/LimitGlance.xcodeproj
+          if ! git diff --cached --quiet; then
+            git commit -m "Xcode-Projekt aus project.yml neu erzeugt [skip ci]"
+            git push
+          fi
