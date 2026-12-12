@@ -21,6 +21,9 @@ public sealed class ClaudeWebClient
         handler ??= new SocketsHttpHandler
         {
             UseCookies = false, // Cookies setzen wir selbst, damit sie zu den gespeicherten Anmeldedaten passen.
+            // Keine Weiterleitungen folgen: Der Cookie-Header (mit sessionKey) würde sonst unverändert
+            // an das Weiterleitungsziel geschickt, auch wenn das nicht claude.ai ist.
+            AllowAutoRedirect = false,
             AutomaticDecompression = DecompressionMethods.All,
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
         };
@@ -46,6 +49,7 @@ public sealed class ClaudeWebClient
 
     public async Task<UsageSnapshot> GetUsageAsync(string orgId, Credentials creds, CancellationToken ct = default)
     {
+        if (!UsageParser.IsSafeId(orgId)) throw new UsageException(UsageErrorKind.Server, statusCode: 404);
         var body = await GetAsync($"/api/organizations/{orgId}/usage", creds, ct).ConfigureAwait(false);
         ExtraUsage? overage = null;
         UsageSnapshot snap;
@@ -65,6 +69,7 @@ public sealed class ClaudeWebClient
 
     private async Task<ExtraUsage?> TryGetOverageAsync(string orgId, Credentials creds, CancellationToken ct)
     {
+        if (!UsageParser.IsSafeId(orgId)) return null;
         try
         {
             var body = await GetAsync($"/api/organizations/{orgId}/overage_spend_limit", creds, ct, allowFallback: false).ConfigureAwait(false);

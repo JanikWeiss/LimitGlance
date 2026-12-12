@@ -18,15 +18,20 @@ public enum BackgroundFetcher {
         if let cached, Date().timeIntervalSince(cached.fetchedAt) < maxAge {
             return Result(snapshot: cached, error: nil, signedIn: true)
         }
+        let startKey = creds.sessionKey
         let client = ClaudeWebClient()
         do {
             var snap = try await client.fetchSnapshot(&creds)
             snap.organizationName = snap.organizationName ?? creds.organizationName
+            // Nur speichern, wenn in der Zwischenzeit niemand abgemeldet oder ein anderes Konto angemeldet hat.
+            guard SharedStore.stillSignedIn(as: startKey) else {
+                return Result(snapshot: nil, error: .notSignedIn, signedIn: false)
+            }
             SharedStore.saveCredentials(creds)
             SharedStore.saveSnapshot(snap)
             return Result(snapshot: snap, error: nil, signedIn: true)
         } catch let e as UsageError {
-            SharedStore.saveCredentials(creds)
+            if SharedStore.stillSignedIn(as: startKey) { SharedStore.saveCredentials(creds) }
             return Result(snapshot: cached, error: e, signedIn: !e.requiresSignIn)
         } catch {
             return Result(snapshot: cached, error: .network(error.localizedDescription), signedIn: true)

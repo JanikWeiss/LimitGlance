@@ -15,6 +15,7 @@ public partial class LoginWindow : Window
     private readonly UsageService _service;
     private readonly DispatcherTimer _cookieTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _validating;
+    private string? _rejectedKey;
 
     public LoginWindow(UsageService service)
     {
@@ -53,7 +54,7 @@ public partial class LoginWindow : Window
         if (_validating || Web.CoreWebView2 is null) return;
         var cookies = await Web.CoreWebView2.CookieManager.GetCookiesAsync("https://claude.ai");
         var session = cookies.FirstOrDefault(c => c.Name == "sessionKey");
-        if (session is null || string.IsNullOrEmpty(session.Value)) return;
+        if (session is null || string.IsNullOrEmpty(session.Value) || session.Value == _rejectedKey) return;
 
         var creds = Credentials.FromCookies(cookies.Select(c => new KeyValuePair<string, string>(c.Name, c.Value)),
             Web.CoreWebView2.Settings.UserAgent);
@@ -77,7 +78,11 @@ public partial class LoginWindow : Window
         {
             ShowStatus(e.UserMessage, error: true);
             _validating = false;
-            if (!e.RequiresSignIn) _cookieTimer.Start();
+            // Abgelehnte Sitzung merken und weiter auf eine neue Anmeldung im Fenster warten.
+            // Bei anderen Fehlern (Netz, Drosselung) nicht jede Sekunde neu versuchen.
+            if (e.RequiresSignIn) _rejectedKey = creds.SessionKey;
+            else _cookieTimer.Interval = TimeSpan.FromSeconds(15);
+            _cookieTimer.Start();
         }
         catch (InvalidOperationException)
         {

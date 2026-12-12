@@ -59,6 +59,12 @@ public enum SharedStore {
         return try? decoder.decode(Credentials.self, from: data)
     }
 
+    /// Ist (noch) mit dieser Sitzung angemeldet? Verhindert, dass ein laufender Abruf im Widget
+    /// oder Hintergrund die Anmeldedaten nach dem Abmelden wieder auf die Platte schreibt.
+    public static func stillSignedIn(as sessionKey: String) -> Bool {
+        loadCredentials()?.sessionKey == sessionKey
+    }
+
     public static func saveCredentials(_ creds: Credentials?) {
         guard let creds else {
             try? FileManager.default.removeItem(at: credentialsURL)

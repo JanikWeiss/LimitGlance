@@ -74,10 +74,18 @@ public enum UsageParser {
         return parseExtra(obj)
     }
 
+    /// Organisations-IDs werden in die Adresse eingesetzt. Nur Buchstaben, Ziffern und Bindestriche
+    /// zulassen, damit eine manipulierte ID (z. B. mit "/", "?" oder "..") keine andere Adresse bilden kann.
+    public static func isSafeId(_ id: String?) -> Bool {
+        guard let id, !id.isEmpty, id.count <= 64 else { return false }
+        return id.unicodeScalars.allSatisfy { ($0.isASCII && CharacterSet.alphanumerics.contains($0)) || $0 == "-" }
+    }
+
     public static func parseOrganizations(_ data: Data) throws -> [Organization] {
         guard let arr = try JSONSerialization.jsonObject(with: data) as? [Any] else { return [] }
         return arr.compactMap { item in
-            guard let o = item as? [String: Any], let uuid = o["uuid"] as? String, !uuid.isEmpty else { return nil }
+            // Die ID landet später im URL-Pfad, daher nur sichere Zeichen zulassen.
+            guard let o = item as? [String: Any], let uuid = o["uuid"] as? String, isSafeId(uuid) else { return nil }
             let caps = (o["capabilities"] as? [Any])?.compactMap { $0 as? String } ?? []
             return Organization(uuid: uuid, name: (o["name"] as? String) ?? uuid, capabilities: caps)
         }

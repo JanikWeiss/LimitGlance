@@ -45,7 +45,11 @@ public struct Credentials: Codable, Hashable, Sendable {
     }
 
     public static func from(cookies: [HTTPCookie], userAgent: String) -> Credentials? {
-        let claude = cookies.filter { $0.domain.hasSuffix("claude.ai") }
+        // Nur Cookies von claude.ai selbst (nicht z. B. von "evilclaude.ai").
+        let claude = cookies.filter { c in
+            let d = c.domain.lowercased()
+            return d == "claude.ai" || d == ".claude.ai" || d.hasSuffix(".claude.ai")
+        }
         guard let session = claude.first(where: { $0.name == "sessionKey" }), !session.value.isEmpty else { return nil }
         var extra: [String: String] = [:]
         for c in claude where c.name != "sessionKey" && isUsefulCookie(c.name) { extra[c.name] = c.value }

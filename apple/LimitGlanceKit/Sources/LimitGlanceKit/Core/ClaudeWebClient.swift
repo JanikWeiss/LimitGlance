@@ -42,6 +42,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
     }
 
     public func usage(orgId: String, _ creds: inout Credentials) async throws -> UsageSnapshot {
+        guard UsageParser.isSafeId(orgId) else { throw UsageError.server(404) }
         let data = try await get("/api/organizations/\(orgId)/usage", &creds)
         var snap: UsageSnapshot
         do { snap = try UsageParser.parseUsage(data, fetchedAt: Date()) } catch { throw UsageError.decoding }
@@ -121,7 +122,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: req)
+            (data, response) = try await session.data(for: req, delegate: NoRedirects.shared)
         } catch {
             throw UsageError.network(error.localizedDescription)
         }
@@ -142,6 +143,17 @@ public final class ClaudeWebClient: @unchecked Sendable {
             return body
         }
         throw error
+    }
+
+    /// Weiterleitungen nicht folgen: Der selbst gesetzte Cookie-Header (mit sessionKey) würde sonst
+    /// unverändert an das Weiterleitungsziel geschickt, auch wenn das nicht claude.ai ist.
+    /// Die 3xx-Antwort wird stattdessen als Fehler gemeldet.
+    final class NoRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        static let shared = NoRedirects()
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
     }
 
     public static func headers(for creds: Credentials) -> [String: String] {

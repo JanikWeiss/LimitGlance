@@ -86,6 +86,7 @@ public final class UsageStore: ObservableObject {
 
     public func refresh() async {
         guard !isRefreshing, var creds = credentials, creds.isValid else { return }
+        let startKey = creds.sessionKey
         isRefreshing = true
         defer { isRefreshing = false }
         do {
@@ -105,7 +106,8 @@ public final class UsageStore: ObservableObject {
             policy.recordFailure()
         }
         // Cookies können sich geändert haben (erneuerter sessionKey, Cloudflare).
-        if credentials != nil {
+        // Nur übernehmen, wenn währenddessen nicht abgemeldet oder ein anderes Konto angemeldet wurde.
+        if credentials?.sessionKey == startKey {
             credentials = creds
             SharedStore.saveCredentials(creds)
         }

@@ -14,6 +14,8 @@
 
 > [!IMPORTANT]
 > **Inoffiziell.** LimitGlance ist ein privates Open-Source-Projekt und **nicht mit Anthropic verbunden**, nicht von Anthropic geprüft oder unterstützt. „Claude“ ist eine Marke von Anthropic. Die App liest dieselben Daten, die claude.ai unter *Einstellungen → Nutzung* anzeigt. Diese Schnittstelle ist nicht dokumentiert und kann sich jederzeit ändern.
+>
+> **Nutzung auf eigenes Risiko.** Die [Verbraucher-AGB von Anthropic](https://www.anthropic.com/legal/consumer-terms) untersagen den Zugriff auf claude.ai „durch automatisierte Mittel, z. B. Bots oder Skripte“, sofern Anthropic das nicht ausdrücklich erlaubt. LimitGlance fragt automatisch in Abständen ab. Theoretisch kann Anthropic das als Verstoß werten.
 
 ## Was die App zeigt
 
@@ -74,7 +76,7 @@ Die Datenquelle und viele Details stammen aus den Erfahrungen von [Usage4Claude]
 
 **LimitGlance shows your Claude usage limits at a glance** – in the macOS menu bar, the Windows notification area and as an iPhone widget: 5-hour window, weekly limit, per-model limits, live reset countdown, extra usage, notifications.
 
-**Unofficial.** Not affiliated with, endorsed or reviewed by Anthropic. It reads the same data claude.ai shows under *Settings → Usage*; that interface is undocumented and may change at any time.
+**Unofficial.** Not affiliated with, endorsed or reviewed by Anthropic. It reads the same data claude.ai shows under *Settings → Usage*; that interface is undocumented and may change at any time. **Use at your own risk:** Anthropic's [consumer terms](https://www.anthropic.com/legal/consumer-terms) prohibit accessing claude.ai through automated means unless explicitly permitted, and LimitGlance polls automatically.
 
 - **Mac / Windows:** download from [Releases](https://github.com/JanikWeiss/LimitGlance/releases/latest). The apps are not paid-signed, so macOS/Windows will warn on first launch In short: on macOS open *System Settings › Privacy & Security* and click *Open Anyway*; on Windows click *More info › Run anyway* ([Mac](docs/MAC.md), [Windows](docs/WINDOWS.md), German).
 - **iPhone:** not on the App Store. Build it yourself with a Mac and Xcode; the easiest way is to let Claude Code do it – see [docs/IPHONE.md](docs/IPHONE.md) for a copy-paste prompt.
