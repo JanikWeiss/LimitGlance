@@ -106,6 +106,8 @@ public static class Strings
         ["settings.interval"] = ("Aktualisieren alle", "Refresh every"),
         ["settings.interval.minutes"] = ("{0} Min.", "{0} min"),
         ["settings.trayStyle"] = ("Symbol zeigt", "Icon shows"),
+        ["settings.trayStyle.twoNumbers"] = ("Zwei Prozentzahlen (5 Std. und Woche)", "Two percentages (5h and week)"),
+        ["settings.trayStyle.twoNumbers.hint"] = ("Zwei Symbole: türkis = 5 Stunden, lila = Woche. Stehen sie nur hinter dem Pfeil ^, zieh sie mit der Maus in die Taskleiste.", "Two icons: teal = 5 hours, purple = week. If they only appear behind the ^ arrow, drag them onto the taskbar."),
         ["settings.trayStyle.bars"] = ("Zwei Balken", "Two bars"),
         ["settings.trayStyle.number"] = ("Prozentzahl (5 Std.)", "Percentage (5h)"),
         ["settings.notifications"] = ("Benachrichtigungen", "Notifications"),

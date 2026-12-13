@@ -25,6 +25,8 @@ public partial class SettingsWindow : Window
         AutostartBox.Content = T("settings.autostart");
         IntervalLabel.Text = T("settings.interval");
         TrayStyleLabel.Text = T("settings.trayStyle");
+        StyleTwoNumbers.Content = T("settings.trayStyle.twoNumbers");
+        StyleTwoNumbers.ToolTip = T("settings.trayStyle.twoNumbers.hint");
         StyleBars.Content = T("settings.trayStyle.bars");
         StyleNumber.Content = T("settings.trayStyle.number");
         NotifyHeader.Text = T("settings.notifications");
@@ -42,7 +44,8 @@ public partial class SettingsWindow : Window
         var s = service.Settings;
         AutostartBox.IsChecked = Autostart.IsEnabled;
         IntervalBox.SelectedIndex = Math.Max(0, Array.IndexOf(Intervals, s.IntervalMinutes));
-        StyleBars.IsChecked = s.TrayStyle != "number";
+        StyleTwoNumbers.IsChecked = s.TrayStyle is not ("number" or "bars");
+        StyleBars.IsChecked = s.TrayStyle == "bars";
         StyleNumber.IsChecked = s.TrayStyle == "number";
         NotifySessionBox.IsChecked = s.NotifySession;
         NotifyWeeklyBox.IsChecked = s.NotifyWeekly;
@@ -74,7 +77,7 @@ public partial class SettingsWindow : Window
         if (_loading) return;
         var s = _service.Settings;
         s.IntervalMinutes = Intervals[Math.Max(0, IntervalBox.SelectedIndex)];
-        s.TrayStyle = StyleNumber.IsChecked == true ? "number" : "bars";
+        s.TrayStyle = StyleNumber.IsChecked == true ? "number" : StyleBars.IsChecked == true ? "bars" : "twoNumbers";
         s.NotifySession = NotifySessionBox.IsChecked == true;
         s.NotifyWeekly = NotifyWeeklyBox.IsChecked == true;
         s.NotifyReset = NotifyResetBox.IsChecked == true;

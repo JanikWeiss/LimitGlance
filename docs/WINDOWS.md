@@ -27,11 +27,11 @@ Es öffnet sich ein Fenster mit der Anmeldeseite von claude.ai.
 
 ## 4. Benutzen
 
-- Unten rechts in der Taskleiste erscheint das LimitGlance-Symbol mit zwei Balken (oben 5 Stunden, unten Woche).
-- **Tipp:** Windows versteckt neue Symbole oft hinter dem kleinen Pfeil **^**. Zieh das Symbol mit der Maus aus dem Pfeil-Menü direkt in die Taskleiste, dann ist es immer sichtbar.
+- Unten rechts in der Taskleiste erscheinen zwei LimitGlance-Symbole mit den Prozentzahlen: das mit dem **türkisen** Strich ist das 5-Stunden-Fenster, das mit dem **lila** Strich die Woche. Wird es knapp, färbt sich der Strich orange bzw. rot.
+- **Tipp:** Windows versteckt neue Symbole oft hinter dem kleinen Pfeil **^**. Zieh beide Symbole mit der Maus aus dem Pfeil-Menü direkt in die Taskleiste, dann sind sie immer sichtbar.
   (Windows 11: Einstellungen → Personalisierung → Taskleiste → *Andere Taskleistensymbole* → LimitGlance **Ein**.)
 - **Linksklick** öffnet die Übersicht, **Rechtsklick** das Menü (Aktualisieren, Einstellungen, Beenden).
-- Über das **Zahnrad** in der Übersicht: Autostart, Aktualisierungsintervall, Symbol-Darstellung (Balken oder Prozentzahl), Benachrichtigungen, Organisation, Abmelden.
+- Über das **Zahnrad** in der Übersicht: Autostart, Aktualisierungsintervall, Symbol-Darstellung (zwei Prozentzahlen, zwei Balken in einem Symbol oder nur die 5-Stunden-Zahl), Benachrichtigungen, Organisation, Abmelden.
 - Wenn du mit der Maus über dem Symbol bleibst, siehst du die Werte auch als Text.
 
 ## Updates

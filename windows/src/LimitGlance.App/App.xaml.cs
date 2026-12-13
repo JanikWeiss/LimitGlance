@@ -18,6 +18,7 @@ public partial class App : Application
 {
     private Mutex? _singleInstance;
     private TaskbarIcon? _tray;
+    private TaskbarIcon? _trayWeekly; // nur bei Stil "twoNumbers": zweites Symbol mit der Wochenzahl
     private UsageService? _service;
     private FlyoutWindow? _flyout;
     private SettingsWindow? _settings;
@@ -129,7 +130,33 @@ public partial class App : Application
         if (_tray is null || _service is null) return;
         _tray.IconSource = TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
             _service.IsSignedIn, _service.LastError is not null);
-        _tray.ToolTipText = FlyoutViewModel.Tooltip(_service);
+        var tip = FlyoutViewModel.Tooltip(_service);
+        _tray.ToolTipText = tip;
+
+        var wantWeekly = _service.Settings.TrayStyle == "twoNumbers";
+        if (wantWeekly && _trayWeekly is null)
+        {
+            _trayWeekly = new TaskbarIcon
+            {
+                // feste ID, damit Windows sich merkt, ob das Symbol immer sichtbar sein soll
+                Id = H.NotifyIcon.Core.TrayIcon.CreateUniqueGuidFromString(Environment.ProcessPath + "#weekly"),
+                ToolTipText = "LimitGlance",
+                NoLeftClickDelay = true,
+                ContextMenu = BuildMenu(),
+            };
+            _trayWeekly.TrayLeftMouseUp += (_, _) => ToggleFlyout();
+            _trayWeekly.ForceCreate(enablesEfficiencyMode: false);
+        }
+        else if (!wantWeekly && _trayWeekly is not null)
+        {
+            _trayWeekly.Dispose();
+            _trayWeekly = null;
+        }
+        if (_trayWeekly is not null)
+        {
+            _trayWeekly.IconSource = TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn);
+            _trayWeekly.ToolTipText = tip;
+        }
     }
 
     private void ShowLogin()
@@ -156,12 +183,14 @@ public partial class App : Application
 
     private void Quit()
     {
+        _trayWeekly?.Dispose();
         _tray?.Dispose();
         Shutdown();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _trayWeekly?.Dispose();
         _tray?.Dispose();
         _singleInstance?.Dispose();
         base.OnExit(e);

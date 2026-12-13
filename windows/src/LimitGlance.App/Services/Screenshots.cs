@@ -45,7 +45,11 @@ public static class Screenshots
 
                 if (scenario is DemoScenario.Normal or DemoScenario.Critical)
                 {
-                    var tray = TrayIconRenderer.Render(service.Snapshot, "bars", service.IsSignedIn, service.LastError is not null);
+                    var tray = new[]
+                    {
+                        TrayIconRenderer.Render(service.Snapshot, "twoNumbers", service.IsSignedIn, service.LastError is not null),
+                        TrayIconRenderer.RenderWeekly(service.Snapshot, service.IsSignedIn),
+                    };
                     Save(RenderElement(Scene(image, tray, dark)), Path.Combine(dir, $"windows-scene-{scenario.Id()}-{scheme}.png"), log);
                 }
             }
@@ -102,7 +106,7 @@ public static class Screenshots
 
     // MARK: Szene: Hintergrundbild, Taskleiste wie unter Windows 11, Popup darüber
 
-    private static FrameworkElement Scene(BitmapSource flyout, ImageSource trayIcon, bool dark)
+    private static FrameworkElement Scene(BitmapSource flyout, ImageSource[] trayIcons, bool dark)
     {
         const double width = 900, taskbarHeight = 48, margin = 12;
         var flyoutW = flyout.PixelWidth * 96 / Dpi;
@@ -138,16 +142,21 @@ public static class Screenshots
             Foreground = fg, Margin = new Thickness(7, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center,
         };
         tray.Children.Add(Glyph("")); // ^ (ausgeblendete Symbole)
-        var iconHost = new Border
+        foreach (var trayIcon in trayIcons)
         {
-            Background = new SolidColorBrush(dark ? Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x18, 0, 0, 0)),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(8, 8, 8, 8),
-            Margin = new Thickness(2, 0, 4, 0),
-            Child = new Image { Source = trayIcon, Width = 16, Height = 16 },
-        };
-        RenderOptions.SetBitmapScalingMode(iconHost.Child, BitmapScalingMode.HighQuality);
-        tray.Children.Add(iconHost);
+            var iconHost = new Border
+            {
+                Background = trayIcon == trayIcons[0]
+                    ? new SolidColorBrush(dark ? Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x18, 0, 0, 0))
+                    : Brushes.Transparent,
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(8, 8, 8, 8),
+                Margin = new Thickness(2, 0, 0, 0),
+                Child = new Image { Source = trayIcon, Width = 16, Height = 16 },
+            };
+            RenderOptions.SetBitmapScalingMode(iconHost.Child, BitmapScalingMode.HighQuality);
+            tray.Children.Add(iconHost);
+        }
         tray.Children.Add(Glyph("")); // WLAN
         tray.Children.Add(Glyph("")); // Lautstärke
         tray.Children.Add(Glyph("")); // Akku
@@ -191,12 +200,14 @@ public static class Screenshots
     {
         var grid = new StackPanel
         {
-            Width = 380,
+            Width = 440,
             Background = new SolidColorBrush(dark ? Color.FromRgb(0x1C, 0x1C, 0x1C) : Color.FromRgb(0xF3, 0xF3, 0xF3)),
         };
         var fg = new SolidColorBrush(dark ? Color.FromRgb(0xB4, 0xB4, 0xB4) : Color.FromRgb(0x5F, 0x5F, 0x5F));
         var rows = new (string Style, DemoScenario Scenario, string Label)[]
         {
+            ("twoNumbers", DemoScenario.Normal, T("settings.trayStyle.twoNumbers") + " (normal)"),
+            ("twoNumbers", DemoScenario.Critical, T("settings.trayStyle.twoNumbers") + " (kritisch)"),
             ("bars", DemoScenario.Normal, T("settings.trayStyle.bars") + " (normal)"),
             ("number", DemoScenario.Normal, T("settings.trayStyle.number") + " (normal)"),
             ("bars", DemoScenario.Critical, T("settings.trayStyle.bars") + " (kritisch)"),
@@ -211,14 +222,20 @@ public static class Screenshots
             var row = new DockPanel { Margin = new Thickness(14, 6, 14, 6), Height = 32 };
             var images = new StackPanel { Orientation = Orientation.Horizontal };
             // Originalgröße (16 Punkte) und vergrößert (32 Punkte)
-            images.Children.Add(new Image { Source = icon, Width = 16, Height = 16, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center });
-            images.Children.Add(new Image { Source = icon, Width = 32, Height = 32 });
+            var icons = style == "twoNumbers"
+                ? new[] { icon, TrayIconRenderer.RenderWeekly(service.Snapshot, service.IsSignedIn) }
+                : new[] { icon };
+            foreach (var i in icons)
+                images.Children.Add(new Image { Source = i, Width = 16, Height = 16, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
+            images.Children.Add(new Border { Width = 8 });
+            foreach (var i in icons)
+                images.Children.Add(new Image { Source = i, Width = 32, Height = 32, Margin = new Thickness(2, 0, 0, 0) });
             DockPanel.SetDock(images, Dock.Right);
             row.Children.Add(images);
             row.Children.Add(new TextBlock { Text = label, Foreground = fg, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, FontFamily = new FontFamily("Segoe UI") });
             grid.Children.Add(row);
         }
-        grid.Measure(new Size(380, double.PositiveInfinity));
+        grid.Measure(new Size(440, double.PositiveInfinity));
         grid.Height = grid.DesiredSize.Height + 8;
         return grid;
     }
