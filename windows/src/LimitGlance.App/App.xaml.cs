@@ -48,9 +48,17 @@ public partial class App : Application
         _singleInstance = new Mutex(true, @"Local\LimitGlance.SingleInstance", out var isFirst);
         if (!isFirst)
         {
+            // Läuft schon (vielleicht nur als Symbol im Überlauf der Taskleiste versteckt):
+            // die laufende App bitten, sich zu zeigen, statt wortlos nichts zu tun.
+            try
+            {
+                if (EventWaitHandle.TryOpenExisting(ShowSignalName, out var signal)) { signal.Set(); signal.Dispose(); }
+            }
+            catch { }
             Shutdown();
             return;
         }
+        ListenForSecondStart();
 
         Log.Info($"Start {typeof(App).Assembly.GetName().Version} auf {Environment.OSVersion.VersionString}, {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}");
         var settings = Storage.LoadSettings();
@@ -102,6 +110,30 @@ public partial class App : Application
             settings.FirstRunDone = true;
             Storage.SaveSettings(settings);
         }
+    }
+
+    private const string ShowSignalName = @"Local\LimitGlance.Show";
+    private EventWaitHandle? _showSignal;
+
+    /// <summary>Wartet im Hintergrund darauf, dass LimitGlance ein zweites Mal gestartet wird, und zeigt dann das Popup bzw. die Anmeldung.</summary>
+    private void ListenForSecondStart()
+    {
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                while (_showSignal.WaitOne())
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        Log.Info("Zweiter Start erkannt, zeige App");
+                        if (_service is { IsSignedIn: false }) ShowLogin();
+                        else _flyout?.ShowFlyout();
+                    });
+            }
+            catch (ObjectDisposedException) { }
+        }) { IsBackground = true, Name = "LimitGlance.ShowSignal" };
+        thread.Start();
     }
 
     private bool _showingError;
@@ -178,7 +210,7 @@ public partial class App : Application
     {
         if (_tray is null || _service is null) return;
         TrayIconRenderer.Apply(_tray, TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
-            _service.IsSignedIn, _service.LastError is not null));
+            _service.IsSignedIn, _service.LastError is not null, TrayIconRenderer.TrayPixelSize));
         var tip = FlyoutViewModel.Tooltip(_service);
         _tray.ToolTipText = tip;
 
@@ -203,7 +235,7 @@ public partial class App : Application
         }
         if (_trayWeekly is not null)
         {
-            TrayIconRenderer.Apply(_trayWeekly, TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn));
+            TrayIconRenderer.Apply(_trayWeekly, TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn, TrayIconRenderer.TrayPixelSize));
             _trayWeekly.ToolTipText = tip;
         }
     }
@@ -243,6 +275,7 @@ public partial class App : Application
         _trayWeekly?.Dispose();
         _tray?.Dispose();
         _singleInstance?.Dispose();
+        _showSignal?.Dispose();
         base.OnExit(e);
     }
 }

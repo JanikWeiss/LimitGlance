@@ -30,9 +30,12 @@ public static class Screenshots
         foreach (var scenario in Enum.GetValues<DemoScenario>())
         {
             service.EnterDemo(scenario);
-            foreach (var style in new[] { "twoNumbers", "number", "bars" })
-                TrayIconRenderer.Apply(tray, TrayIconRenderer.Render(service.Snapshot, style, service.IsSignedIn, service.LastError is not null));
-            TrayIconRenderer.Apply(tray, TrayIconRenderer.RenderWeekly(service.Snapshot, service.IsSignedIn));
+            foreach (var px in new[] { 16, 20, 24, 32, TrayIconRenderer.TrayPixelSize })
+            {
+                foreach (var style in new[] { "twoNumbers", "number", "bars" })
+                    TrayIconRenderer.Apply(tray, TrayIconRenderer.Render(service.Snapshot, style, service.IsSignedIn, service.LastError is not null, px));
+                TrayIconRenderer.Apply(tray, TrayIconRenderer.RenderWeekly(service.Snapshot, service.IsSignedIn, px));
+            }
         }
         TrayIconRenderer.Apply(tray, TrayIconRenderer.Render(null, "twoNumbers", signedIn: false, hasError: false));
         await Task.Delay(1500); // Zeit für eventuelle asynchrone Fehler
