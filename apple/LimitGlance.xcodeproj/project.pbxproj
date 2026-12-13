@@ -15,9 +15,11 @@
 		779258C8CF090DF601B4A3F4 /* MacSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E281D5F0F09774177CD238D1 /* MacSettingsView.swift */; };
 		7B9B8A420ECC71C1DD815F72 /* MenuBarIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B9906FF480A847DA980927 /* MenuBarIcon.swift */; };
 		9690CBA1B3C163F9BE7D1965 /* UsageWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B574F13A9BF4A43341DF326E /* UsageWidgetView.swift */; };
+		99E90C4DEBA577040A6D8ECF /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC00E3D9D123FF9F5F762B5 /* DemoMode.swift */; };
 		9E193450AEBE13A38EDB43CD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F02F2DCACD2C373C399A1A6 /* RootView.swift */; };
 		BEFE98DBA46BD4902F008966 /* WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE233B930D1B2DE83E5967C /* WindowManager.swift */; };
 		C3240784A01992981F9B9B27 /* LimitGlanceKit in Frameworks */ = {isa = PBXBuildFile; productRef = EC69780967D9A6CF51BFD6E4 /* LimitGlanceKit */; };
+		C3C21D78EE3608368DC6A63B /* MacScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCE5ACE8C8103947C77C763 /* MacScreenshots.swift */; };
 		CE3F0865839C90B71304FD91 /* LimitGlanceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D7ADE1348C9EA7132AD87BA /* LimitGlanceWidget.swift */; };
 		D1CF5E03CBA69DA4B4E15525 /* LimitGlanceiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CF51F44F6699C39678B7C2C /* LimitGlanceiOSApp.swift */; };
 		DEF9809D4E1AD8AFDEC60E1A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8941AF54711499E45FCEF20A /* Assets.xcassets */; };
@@ -52,6 +54,7 @@
 
 /* Begin PBXFileReference section */
 		08EBEF04EDDF7DE73C4E1BDF /* LimitGlanceWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LimitGlanceWidget.entitlements; sourceTree = "<group>"; };
+		0BCE5ACE8C8103947C77C763 /* MacScreenshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreenshots.swift; sourceTree = "<group>"; };
 		2BB5D15AFAF2E7400ED7EC05 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		4F02F2DCACD2C373C399A1A6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		538218AD566583E0A2DC7B24 /* LimitGlanceKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LimitGlanceKit; path = LimitGlanceKit; sourceTree = SOURCE_ROOT; };
@@ -67,6 +70,7 @@
 		B09B3AC24C6D4D09A903B85F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B1F529B211E17901D0D23B56 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B574F13A9BF4A43341DF326E /* UsageWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageWidgetView.swift; sourceTree = "<group>"; };
+		BDC00E3D9D123FF9F5F762B5 /* DemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoMode.swift; sourceTree = "<group>"; };
 		C611BD4A1E06D74206A1E1CB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		CC92753F15EB28CBBAD6A655 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		D0B9906FF480A847DA980927 /* MenuBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIcon.swift; sourceTree = "<group>"; };
@@ -161,6 +165,7 @@
 				B1F529B211E17901D0D23B56 /* Info.plist */,
 				82304CB44314EAD8FAE4B1D0 /* LimitGlance.entitlements */,
 				A0499495D3BE43D6BC262A02 /* LimitGlanceMacApp.swift */,
+				0BCE5ACE8C8103947C77C763 /* MacScreenshots.swift */,
 				E281D5F0F09774177CD238D1 /* MacSettingsView.swift */,
 				D0B9906FF480A847DA980927 /* MenuBarIcon.swift */,
 				7EE233B930D1B2DE83E5967C /* WindowManager.swift */,
@@ -179,6 +184,7 @@
 		D70E7CF040C3A10189BF2080 /* iOS */ = {
 			isa = PBXGroup;
 			children = (
+				BDC00E3D9D123FF9F5F762B5 /* DemoMode.swift */,
 				B09B3AC24C6D4D09A903B85F /* Info.plist */,
 				9DDC5BD60D728BBAF1D0768D /* LimitGlance.entitlements */,
 				8CF51F44F6699C39678B7C2C /* LimitGlanceiOSApp.swift */,
@@ -335,6 +341,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3904AA728AB24DCF0F6AA972 /* LimitGlanceMacApp.swift in Sources */,
+				C3C21D78EE3608368DC6A63B /* MacScreenshots.swift in Sources */,
 				779258C8CF090DF601B4A3F4 /* MacSettingsView.swift in Sources */,
 				7B9B8A420ECC71C1DD815F72 /* MenuBarIcon.swift in Sources */,
 				BEFE98DBA46BD4902F008966 /* WindowManager.swift in Sources */,
@@ -345,6 +352,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				99E90C4DEBA577040A6D8ECF /* DemoMode.swift in Sources */,
 				D1CF5E03CBA69DA4B4E15525 /* LimitGlanceiOSApp.swift in Sources */,
 				9E193450AEBE13A38EDB43CD /* RootView.swift in Sources */,
 				0556F575F4E3A9249F8B405E /* SettingsView.swift in Sources */,
