@@ -1,5 +1,13 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.0
+
+- **Windows:** Rechts unten in der Taskleiste stehen jetzt zwei Zahlen, links das 5-Stunden-Fenster und rechts die Woche in Prozent. Die alten Stile (Balken, eine Zahl) gibt es weiter in den Einstellungen.
+- **Eigene Farben** auf Mac, iPhone, Widget und Windows: Farben für 5 Stunden, Woche, Warnung und kritisch frei wählbar, mit Vorlagen und „Zurücksetzen“.
+- **Gutgeschriebene Resets** werden in der Übersicht angezeigt (Anzahl, Art und bis wann gültig), mit Link zu claude.ai zum Einlösen. Nicht im Widget.
+- **Mac und iPhone:** Die Anmeldung liegt jetzt im Schlüsselbund statt in einer Datei. Wer 0.1.0 benutzt hat, muss sich nicht neu anmelden.
+- Demo-Modus zum Ausprobieren ohne Konto.
+
 ### Downloads
 
 | Datei | Für |
