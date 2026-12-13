@@ -47,7 +47,7 @@ public final class UsageStore: ObservableObject {
     }
 
     private func applySettings() {
-        policy.interval = TimeInterval(max(1, settings.intervalMinutes) * 60)
+        policy.interval = TimeInterval(max(5, settings.intervalMinutes) * 60)
         planner.notifySession = settings.notifySession
         planner.notifyWeekly = settings.notifyWeekly
         planner.notifyReset = settings.notifyReset
@@ -72,14 +72,20 @@ public final class UsageStore: ObservableObject {
 
     // MARK: - Schleife
 
+    private var lastAttempt = Date.distantPast
+
     public func start() {
         guard !isDemo else { return }
         loopTask?.cancel()
         loopTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
-                if self.isSignedIn { await self.refresh() }
-                let delay = self.policy.nextDelay(snapshot: self.snapshot, now: Date(), lastError: self.lastError)
+                // Neustart (Aufwachen, Einstellungen): nicht sofort erneut abfragen, wenn der letzte
+                // Versuch weniger als eine Minute her ist. Gleiches Verhalten wie UsageService.cs.
+                let sinceLast = Date().timeIntervalSince(self.lastAttempt)
+                if self.isSignedIn, sinceLast >= 60 { await self.refresh() }
+                var delay = self.policy.nextDelay(snapshot: self.snapshot, now: Date(), lastError: self.lastError)
+                if sinceLast < 60, sinceLast < delay { delay -= sinceLast }
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
         }
@@ -98,8 +104,10 @@ public final class UsageStore: ObservableObject {
     }
 
     /// Aktualisieren, wenn der Stand älter als `maxAge` ist (z. B. beim Öffnen).
-    public func refreshIfStale(maxAge: TimeInterval = 60) async {
+    public func refreshIfStale(maxAge: TimeInterval = 5 * 60) async {
         if let s = snapshot, Date().timeIntervalSince(s.fetchedAt) < maxAge { return }
+        // Nach einem Fehler nicht bei jedem Öffnen sofort neu fragen, sondern den Abstand der Schleife abwarten.
+        if Date().timeIntervalSince(lastAttempt) < maxAge { return }
         await refresh()
     }
 
@@ -107,6 +115,7 @@ public final class UsageStore: ObservableObject {
         guard !isDemo, !isRefreshing, var creds = credentials, creds.isValid else { return }
         let startKey = creds.sessionKey
         isRefreshing = true
+        lastAttempt = Date()
         defer { isRefreshing = false }
         do {
             let snap = try await client.fetchSnapshot(&creds)

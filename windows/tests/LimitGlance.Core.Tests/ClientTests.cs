@@ -91,15 +91,13 @@ public class ClientTests
     }
 
     [Fact]
-    public async Task CloudflareHtmlUsesBrowserFallback()
+    public async Task CloudflareHtmlIsReportedNotBypassed()
     {
         var h = new FakeHandler();
         h.Routes["/api/organizations/o/usage"] = _ => Json("<!DOCTYPE html><html>Just a moment...</html>", HttpStatusCode.Forbidden);
-        var browser = new FakeBrowser(Fixture("pro_basic"));
-        var client = new ClaudeWebClient(h, browser);
-        var snap = await client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" });
-        Assert.Equal(42, snap.Session!.Percent);
-        Assert.Equal("https://claude.ai/api/organizations/o/usage?cedar_ember=1", browser.LastUrl);
+        var client = new ClaudeWebClient(h);
+        var e = await Assert.ThrowsAsync<UsageException>(() => client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" }));
+        Assert.Equal(UsageErrorKind.Cloudflare, e.Kind);
     }
 
     [Fact]
@@ -144,16 +142,6 @@ public class ClientTests
         Assert.Equal("abc", creds.Cookies["cf_clearance"]);
         Assert.False(creds.Cookies.ContainsKey("ajs_user_id"));
         Assert.Equal("sessionKey=new-value; cf_clearance=abc", creds.CookieHeader());
-    }
-
-    private sealed class FakeBrowser(string body) : IBrowserFetcher
-    {
-        public string? LastUrl;
-        public Task<(int Status, string Body)> FetchAsync(string url, CancellationToken ct)
-        {
-            LastUrl = url;
-            return Task.FromResult((200, body));
-        }
     }
 
     [Fact]

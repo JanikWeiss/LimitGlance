@@ -31,7 +31,7 @@ public sealed class UsageService
         Settings = settings;
         Credentials = Storage.LoadCredentials();
         Snapshot = Credentials is null ? null : Storage.LoadSnapshot();
-        _client = new ClaudeWebClient(browserFallback: new WebViewFetcher(() => Credentials));
+        _client = new ClaudeWebClient();
         ApplySettings();
         Notifications.Restore(settings.SentNotificationKeys);
     }
@@ -57,7 +57,7 @@ public sealed class UsageService
 
     public void ApplySettings()
     {
-        _policy.Interval = TimeSpan.FromMinutes(Math.Max(1, Settings.IntervalMinutes));
+        _policy.Interval = TimeSpan.FromMinutes(Math.Max(5, Settings.IntervalMinutes));
         Notifications.NotifySession = Settings.NotifySession;
         Notifications.NotifyWeekly = Settings.NotifyWeekly;
         Notifications.NotifyReset = Settings.NotifyReset;
@@ -75,14 +75,20 @@ public sealed class UsageService
     {
         while (!ct.IsCancellationRequested)
         {
-            if (IsSignedIn) await RefreshAsync();
+            // Neustart der Schleife (Einstellungen geändert, Aufwachen): nicht sofort erneut abfragen,
+            // wenn der letzte Versuch weniger als eine Minute her ist. So bleibt es bei wenigen Anfragen.
+            var sinceLast = DateTimeOffset.UtcNow - _lastAttempt;
+            if (IsSignedIn && sinceLast >= TimeSpan.FromMinutes(1)) await RefreshAsync();
             var delay = _policy.NextDelay(Snapshot, DateTimeOffset.UtcNow, LastError);
+            if (sinceLast < TimeSpan.FromMinutes(1) && sinceLast < delay) delay -= sinceLast;
             try { await Task.Delay(delay, ct); }
             catch (TaskCanceledException) { return; }
         }
     }
 
     /// <summary>Manuelles Aktualisieren (höchstens alle 10 Sekunden).</summary>
+    private DateTimeOffset _lastAttempt = DateTimeOffset.MinValue;
+
     public async Task RefreshNowAsync()
     {
         if (DateTimeOffset.UtcNow - _lastManualRefresh < TimeSpan.FromSeconds(10)) return;
@@ -99,6 +105,7 @@ public sealed class UsageService
         try
         {
             if (Credentials is not { IsValid: true } creds) return;
+            _lastAttempt = DateTimeOffset.UtcNow;
             IsRefreshing = true;
             RaiseChanged();
             try
@@ -115,11 +122,13 @@ public sealed class UsageService
             }
             catch (UsageException e)
             {
+                Log.Error($"Abruf fehlgeschlagen: {e.Kind}, HTTP {e.StatusCode?.ToString() ?? "-"}");
                 LastError = e;
                 _policy.RecordFailure();
             }
             catch (Exception e)
             {
+                Log.Error("Abruf fehlgeschlagen (unerwartet)", e);
                 LastError = new UsageException(UsageErrorKind.Network, e.Message, inner: e);
                 _policy.RecordFailure();
             }

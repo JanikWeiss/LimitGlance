@@ -8,7 +8,7 @@ namespace LimitGlance.App.Services;
 
 public sealed class AppSettings
 {
-    public int IntervalMinutes { get; set; } = 3;
+    public int IntervalMinutes { get; set; } = 5;
     public string TrayStyle { get; set; } = "twoNumbers"; // "twoNumbers", "bars" oder "number"
     public bool NotifySession { get; set; } = true;
     public bool NotifyWeekly { get; set; } = true;

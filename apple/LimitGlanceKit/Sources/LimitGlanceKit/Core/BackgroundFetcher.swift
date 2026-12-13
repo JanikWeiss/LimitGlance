@@ -10,7 +10,7 @@ public enum BackgroundFetcher {
     }
 
     /// - Parameter maxAge: Ist der gespeicherte Stand jünger, wird nicht neu abgerufen.
-    public static func fetch(maxAge: TimeInterval = 60) async -> Result {
+    public static func fetch(maxAge: TimeInterval = 5 * 60) async -> Result {
         let cached = SharedStore.loadSnapshot()
         guard var creds = SharedStore.loadCredentials(), creds.isValid else {
             return Result(snapshot: nil, error: .notSignedIn, signedIn: false)

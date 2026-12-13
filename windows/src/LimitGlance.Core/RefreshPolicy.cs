@@ -2,14 +2,14 @@ namespace LimitGlance.Core;
 
 /// <summary>
 /// Entscheidet, wann das nächste Mal aktualisiert wird. Sparsam, damit claude.ai nicht unnötig belastet wird:
-/// normales Intervall, nach Fehlern exponentiell länger, und kurz nach jedem Reset einmal extra.
+/// normales Intervall (mindestens 5 Minuten, wie ein offener Browser-Tab), nach Fehlern exponentiell länger, und kurz nach jedem Reset einmal extra.
 /// </summary>
 public sealed class RefreshPolicy
 {
-    public static readonly TimeSpan MinimumInterval = TimeSpan.FromMinutes(1);
+    public static readonly TimeSpan MinimumInterval = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan MaximumBackoff = TimeSpan.FromMinutes(30);
 
-    public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(3);
+    public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(5);
     public int ConsecutiveFailures { get; private set; }
 
     public void RecordSuccess() => ConsecutiveFailures = 0;

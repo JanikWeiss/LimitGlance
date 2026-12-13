@@ -35,15 +35,34 @@ public partial class LoginWindow : Window
     {
         try
         {
-            await Web.EnsureCoreWebView2Async(await WebViewFetcher.CreateEnvironmentAsync());
-            Web.CoreWebView2.NavigationCompleted += (_, _) => Loading.Visibility = Visibility.Collapsed;
-            Web.CoreWebView2.NavigationStarting += (_, _) => Loading.Visibility = Visibility.Visible;
+            Log.Info("Anmeldefenster: starte WebView2");
+            await Web.EnsureCoreWebView2Async(await WebViewEnvironment.CreateAsync());
+            Log.Info($"Anmeldefenster: WebView2 {Web.CoreWebView2.Environment.BrowserVersionString} bereit");
+            Web.CoreWebView2.NavigationCompleted += (_, args) =>
+            {
+                Loading.Visibility = Visibility.Collapsed;
+                if (!args.IsSuccess) Log.Info($"Anmeldefenster: Seite nicht geladen ({args.WebErrorStatus}, HTTP {args.HttpStatusCode})");
+            };
+            Web.CoreWebView2.NavigationStarting += (_, args) =>
+            {
+                Loading.Visibility = Visibility.Visible;
+                // Nur die Adresse ohne Parameter loggen, damit keine Codes oder Tokens in der Datei landen.
+                if (Uri.TryCreate(args.Uri, UriKind.Absolute, out var u)) Log.Info($"Anmeldefenster: öffne {u.Host}{u.AbsolutePath}");
+            };
+            Web.CoreWebView2.ProcessFailed += (_, args) =>
+            {
+                Log.Error($"Anmeldefenster: WebView2-Prozess abgestürzt ({args.ProcessFailedKind}, {args.Reason}, Code {args.ExitCode})");
+                _cookieTimer.Stop();
+                ShowStatus(T("login.webviewFailed"), error: true);
+                ManualPanel.Visibility = Visibility.Visible;
+            };
             Web.CoreWebView2.Navigate("https://claude.ai/login");
             _cookieTimer.Start();
         }
         catch (Exception e)
         {
             // Meist fehlt die WebView2-Laufzeit (auf Windows 10/11 normalerweise vorinstalliert).
+            Log.Error("Anmeldefenster: WebView2 konnte nicht gestartet werden", e);
             ShowStatus("WebView2: " + e.Message, error: true);
             ManualPanel.Visibility = Visibility.Visible;
         }
@@ -52,7 +71,14 @@ public partial class LoginWindow : Window
     private async Task CheckCookiesAsync()
     {
         if (_validating || Web.CoreWebView2 is null) return;
-        var cookies = await Web.CoreWebView2.CookieManager.GetCookiesAsync("https://claude.ai");
+        List<Microsoft.Web.WebView2.Core.CoreWebView2Cookie> cookies;
+        try { cookies = await Web.CoreWebView2.CookieManager.GetCookiesAsync("https://claude.ai"); }
+        catch (Exception e)
+        {
+            // z. B. wenn der Browserprozess gerade neu startet oder das Fenster geschlossen wird
+            Log.Error("Anmeldefenster: Cookies nicht lesbar", e);
+            return;
+        }
         var session = cookies.FirstOrDefault(c => c.Name == "sessionKey");
         if (session is null || string.IsNullOrEmpty(session.Value) || session.Value == _rejectedKey) return;
 
@@ -68,14 +94,18 @@ public partial class LoginWindow : Window
         ShowStatus(T("login.validating"));
         try
         {
+            Log.Info("Anmeldung erkannt, prüfe Zugang");
             var snap = await _service.ValidateAsync(creds);
+            Log.Info("Anmeldung erfolgreich");
             ShowStatus(T("login.success", creds.OrganizationName ?? ""));
             _service.SignIn(creds, snap);
             await Task.Delay(700);
-            DialogResult = true;
+            try { DialogResult = true; }
+            catch (InvalidOperationException) { Close(); } // Fenster wurde nicht als Dialog geöffnet
         }
         catch (UsageException e)
         {
+            Log.Error($"Anmeldung abgelehnt: {e.Kind}, HTTP {e.StatusCode?.ToString() ?? "-"}");
             ShowStatus(e.UserMessage, error: true);
             _validating = false;
             // Abgelehnte Sitzung merken und weiter auf eine neue Anmeldung im Fenster warten.
@@ -84,10 +114,15 @@ public partial class LoginWindow : Window
             else _cookieTimer.Interval = TimeSpan.FromSeconds(15);
             _cookieTimer.Start();
         }
-        catch (InvalidOperationException)
+        catch (Exception e)
         {
-            // Fenster wurde nicht als Dialog geöffnet
-            Close();
+            // Unerwartete Fehler (Netz, Zeitüberschreitung, unbekannte Antwort): anzeigen und später erneut versuchen,
+            // statt die App zu beenden.
+            Log.Error("Anmeldung: Prüfung fehlgeschlagen", e);
+            ShowStatus(e.Message, error: true);
+            _validating = false;
+            _cookieTimer.Interval = TimeSpan.FromSeconds(15);
+            _cookieTimer.Start();
         }
     }
 

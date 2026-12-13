@@ -27,12 +27,14 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        InstallCrashHandlers();
 
         // Vorschaubilder mit Beispieldaten erzeugen und beenden: LimitGlance.exe --render-screenshots <Ordner>
         var renderIndex = Array.IndexOf(e.Args, "--render-screenshots");
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _rendering = true;
             Dispatcher.BeginInvoke(async () =>
             {
                 var code = 0;
@@ -46,10 +48,19 @@ public partial class App : Application
         _singleInstance = new Mutex(true, @"Local\LimitGlance.SingleInstance", out var isFirst);
         if (!isFirst)
         {
+            // Läuft schon (vielleicht nur als Symbol im Überlauf der Taskleiste versteckt):
+            // die laufende App bitten, sich zu zeigen, statt wortlos nichts zu tun.
+            try
+            {
+                if (EventWaitHandle.TryOpenExisting(ShowSignalName, out var signal)) { signal.Set(); signal.Dispose(); }
+            }
+            catch { }
             Shutdown();
             return;
         }
+        ListenForSecondStart();
 
+        Log.Info($"Start {typeof(App).Assembly.GetName().Version} auf {Environment.OSVersion.VersionString}, {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}");
         var settings = Storage.LoadSettings();
         Theme.ApplyColors(settings.Colors);
         Theme.Apply();
@@ -101,6 +112,75 @@ public partial class App : Application
         }
     }
 
+    private const string ShowSignalName = @"Local\LimitGlance.Show";
+    private EventWaitHandle? _showSignal;
+
+    /// <summary>Wartet im Hintergrund darauf, dass LimitGlance ein zweites Mal gestartet wird, und zeigt dann das Popup bzw. die Anmeldung.</summary>
+    private void ListenForSecondStart()
+    {
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                while (_showSignal.WaitOne())
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        Log.Info("Zweiter Start erkannt, zeige App");
+                        if (_service is { IsSignedIn: false }) ShowLogin();
+                        else _flyout?.ShowFlyout();
+                    });
+            }
+            catch (ObjectDisposedException) { }
+        }) { IsBackground = true, Name = "LimitGlance.ShowSignal" };
+        thread.Start();
+    }
+
+    private bool _showingError;
+    private bool _rendering;
+
+    /// <summary>
+    /// Fängt Fehler ab, die sonst die ganze App wortlos beenden würden: Fehler im UI-Thread werden geloggt
+    /// und angezeigt, die App läuft weiter. Fehler in anderen Threads werden vor dem Beenden noch geloggt.
+    /// </summary>
+    private void InstallCrashHandlers()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log.Error("Unbehandelter Fehler im UI-Thread", args.Exception);
+            args.Handled = true;
+            if (_rendering)
+            {
+                // Vorschaubilder in CI: Fehler sichtbar machen und mit Fehlercode beenden statt eine Meldung zu zeigen.
+                Console.Error.WriteLine(args.Exception);
+                Shutdown(1);
+                return;
+            }
+            ShowError(args.Exception);
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            Log.Error($"Unbehandelter Fehler (App wird beendet: {args.IsTerminating})", args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            Log.Error("Unbeobachteter Fehler in einer Hintergrundaufgabe", args.Exception);
+            args.SetObserved();
+        };
+    }
+
+    private void ShowError(Exception ex)
+    {
+        if (_showingError) return; // nicht mehrere Meldungen übereinander stapeln
+        _showingError = true;
+        try
+        {
+            var inner = ex is AggregateException { InnerException: { } i } ? i : ex;
+            MessageBox.Show(T("error.unexpected.body", inner.Message, Log.FilePath), T("error.unexpected.title"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        catch { }
+        finally { _showingError = false; }
+    }
+
     private ContextMenu BuildMenu()
     {
         var menu = new ContextMenu();
@@ -129,8 +209,8 @@ public partial class App : Application
     private void UpdateTray()
     {
         if (_tray is null || _service is null) return;
-        _tray.IconSource = TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
-            _service.IsSignedIn, _service.LastError is not null);
+        TrayIconRenderer.Apply(_tray, TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
+            _service.IsSignedIn, _service.LastError is not null, TrayIconRenderer.TrayPixelSize));
         var tip = FlyoutViewModel.Tooltip(_service);
         _tray.ToolTipText = tip;
 
@@ -155,7 +235,7 @@ public partial class App : Application
         }
         if (_trayWeekly is not null)
         {
-            _trayWeekly.IconSource = TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn);
+            TrayIconRenderer.Apply(_trayWeekly, TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn, TrayIconRenderer.TrayPixelSize));
             _trayWeekly.ToolTipText = tip;
         }
     }
@@ -191,9 +271,11 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Log.Info($"Beendet (Code {e.ApplicationExitCode})");
         _trayWeekly?.Dispose();
         _tray?.Dispose();
         _singleInstance?.Dispose();
+        _showSignal?.Dispose();
         base.OnExit(e);
     }
 }

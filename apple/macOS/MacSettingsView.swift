@@ -8,7 +8,7 @@ struct MacSettingsView: View {
     @State private var organizations: [Organization] = []
     @State private var selectedOrg: String = ""
 
-    private let intervals = [1, 2, 3, 5, 10, 15]
+    private let intervals = [5, 10, 15, 30]
 
     var body: some View {
         Form {

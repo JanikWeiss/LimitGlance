@@ -75,7 +75,7 @@ public static class Strings
 
         ["error.notSignedIn"] = ("Nicht angemeldet", "Not signed in"),
         ["error.unauthorized"] = ("Anmeldung abgelaufen. Bitte neu anmelden.", "Session expired. Please sign in again."),
-        ["error.cloudflare"] = ("claude.ai hat die Anfrage kurz blockiert. Neuer Versuch folgt automatisch.", "claude.ai briefly blocked the request. Retrying automatically."),
+        ["error.cloudflare"] = ("claude.ai verlangt gerade eine Browser-Prüfung. LimitGlance versucht es später erneut. Bleibt der Fehler, bitte neu anmelden.", "claude.ai is asking for a browser check. LimitGlance will try again later. If this persists, please sign in again."),
         ["error.rateLimited"] = ("Zu viele Anfragen. Nächster Versuch in {0}.", "Too many requests. Next try in {0}."),
         ["error.network"] = ("Keine Verbindung zu claude.ai", "Can't reach claude.ai"),
         ["error.server"] = ("claude.ai antwortet mit Fehler {0}", "claude.ai responded with error {0}"),
@@ -99,6 +99,10 @@ public static class Strings
         ["login.manual"] = ("Session-Key manuell eingeben", "Enter session key manually"),
         ["login.manual.hint"] = ("Nur für Fortgeschrittene: Wert des Cookies „sessionKey“ von claude.ai (beginnt mit sk-ant-sid).",
                                  "Advanced: value of the claude.ai cookie “sessionKey” (starts with sk-ant-sid)."),
+
+        ["error.unexpected.title"] = ("LimitGlance: Fehler", "LimitGlance: error"),
+        ["error.unexpected.body"] = ("Es ist ein unerwarteter Fehler aufgetreten:\n\n{0}\n\nDetails stehen in der Logdatei:\n{1}", "An unexpected error occurred:\n\n{0}\n\nDetails are in the log file:\n{1}"),
+        ["login.webviewFailed"] = ("Der Anmeldebrowser (Microsoft Edge WebView2) ist abgestürzt. Fenster schließen und LimitGlance neu starten. Hilft das nicht, unten den Session-Key manuell eingeben.", "The sign-in browser (Microsoft Edge WebView2) crashed. Close this window and restart LimitGlance. If that doesn't help, enter the session key manually below."),
 
         ["settings.title"] = ("Einstellungen", "Settings"),
         ["settings.general"] = ("Allgemein", "General"),

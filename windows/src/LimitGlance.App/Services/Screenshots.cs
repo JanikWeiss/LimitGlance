@@ -19,6 +19,29 @@ public static class Screenshots
 {
     private const double Dpi = 192; // wie ein Bildschirm mit 200 % Skalierung
 
+    /// <summary>
+    /// Setzt alle Symbol-Varianten auf echte Taskleisten-Symbole. Fängt Fehler wie den aus v0.2.0 ab, bei dem
+    /// H.NotifyIcon das Bild nicht verarbeiten konnte und die App beim Start abstürzte.
+    /// </summary>
+    private static async Task TraySmokeTestAsync(UsageService service)
+    {
+        using var tray = new H.NotifyIcon.TaskbarIcon { ToolTipText = "LimitGlance Test" };
+        tray.ForceCreate(enablesEfficiencyMode: false);
+        foreach (var scenario in Enum.GetValues<DemoScenario>())
+        {
+            service.EnterDemo(scenario);
+            foreach (var px in new[] { 16, 20, 24, 32, TrayIconRenderer.TrayPixelSize })
+            {
+                foreach (var style in new[] { "twoNumbers", "number", "bars" })
+                    TrayIconRenderer.Apply(tray, TrayIconRenderer.Render(service.Snapshot, style, service.IsSignedIn, service.LastError is not null, px));
+                TrayIconRenderer.Apply(tray, TrayIconRenderer.RenderWeekly(service.Snapshot, service.IsSignedIn, px));
+            }
+        }
+        TrayIconRenderer.Apply(tray, TrayIconRenderer.Render(null, "twoNumbers", signedIn: false, hasError: false));
+        await Task.Delay(1500); // Zeit für eventuelle asynchrone Fehler
+        Console.WriteLine("Tray-Test ok");
+    }
+
     public static async Task RunAsync(string dir)
     {
         Directory.CreateDirectory(dir);
@@ -28,6 +51,7 @@ public static class Screenshots
         Strings.OverrideGerman(!(langIndex >= 0 && langIndex + 1 < args.Length && args[langIndex + 1] == "en"));
         var log = new List<string>();
         var service = new UsageService(new AppSettings());
+        await TraySmokeTestAsync(service);
 
         foreach (var dark in new[] { false, true })
         {

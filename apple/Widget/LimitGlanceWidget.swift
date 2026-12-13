@@ -51,7 +51,7 @@ struct UsageProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<UsageEntry>) -> Void) {
         Palette.loadFromSettings()
         Task {
-            let result = await BackgroundFetcher.fetch(maxAge: 60)
+            let result = await BackgroundFetcher.fetch(maxAge: 5 * 60)
             let now = Date()
             var entries = [UsageEntry(date: now, snapshot: result.snapshot, signedIn: result.signedIn, error: result.error)]
             if let snap = result.snapshot {
