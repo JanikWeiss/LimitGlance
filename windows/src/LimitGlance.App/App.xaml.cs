@@ -34,6 +34,7 @@ public partial class App : Application
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _rendering = true;
             Dispatcher.BeginInvoke(async () =>
             {
                 var code = 0;
@@ -104,6 +105,7 @@ public partial class App : Application
     }
 
     private bool _showingError;
+    private bool _rendering;
 
     /// <summary>
     /// Fängt Fehler ab, die sonst die ganze App wortlos beenden würden: Fehler im UI-Thread werden geloggt
@@ -115,6 +117,13 @@ public partial class App : Application
         {
             Log.Error("Unbehandelter Fehler im UI-Thread", args.Exception);
             args.Handled = true;
+            if (_rendering)
+            {
+                // Vorschaubilder in CI: Fehler sichtbar machen und mit Fehlercode beenden statt eine Meldung zu zeigen.
+                Console.Error.WriteLine(args.Exception);
+                Shutdown(1);
+                return;
+            }
             ShowError(args.Exception);
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
@@ -168,8 +177,8 @@ public partial class App : Application
     private void UpdateTray()
     {
         if (_tray is null || _service is null) return;
-        _tray.IconSource = TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
-            _service.IsSignedIn, _service.LastError is not null);
+        TrayIconRenderer.Apply(_tray, TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
+            _service.IsSignedIn, _service.LastError is not null));
         var tip = FlyoutViewModel.Tooltip(_service);
         _tray.ToolTipText = tip;
 
@@ -194,7 +203,7 @@ public partial class App : Application
         }
         if (_trayWeekly is not null)
         {
-            _trayWeekly.IconSource = TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn);
+            TrayIconRenderer.Apply(_trayWeekly, TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn));
             _trayWeekly.ToolTipText = tip;
         }
     }

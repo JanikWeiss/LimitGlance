@@ -1,3 +1,4 @@
+using System.IO;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
@@ -10,6 +11,50 @@ namespace LimitGlance.App.Services;
 public static class TrayIconRenderer
 {
     private const int Size = 32;
+
+    /// <summary>
+    /// Wandelt ein gezeichnetes Symbol in ein Windows-Icon um. H.NotifyIcon kann RenderTargetBitmap als IconSource
+    /// nicht verarbeiten (NotImplementedException, die App stürzt ab). Darum wird das Bild als PNG in eine
+    /// ICO-Datei verpackt (geht seit Windows Vista) und über TaskbarIcon.Icon gesetzt.
+    /// </summary>
+    /// <summary>Setzt ein neues Symbol und gibt das alte frei (Icons belegen Windows-Ressourcen).</summary>
+    public static void Apply(H.NotifyIcon.TaskbarIcon tray, ImageSource image)
+    {
+        var old = tray.Icon;
+        tray.Icon = ToIcon(image);
+        old?.Dispose();
+    }
+
+    public static System.Drawing.Icon ToIcon(ImageSource image)
+    {
+        var source = (BitmapSource)image;
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(source));
+        using var png = new MemoryStream();
+        encoder.Save(png);
+        var pngBytes = png.ToArray();
+
+        var ico = new MemoryStream();
+        using (var w = new BinaryWriter(ico, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            // ICONDIR
+            w.Write((ushort)0); // reserviert
+            w.Write((ushort)1); // Typ: Icon
+            w.Write((ushort)1); // ein Bild
+            // ICONDIRENTRY
+            w.Write((byte)(source.PixelWidth >= 256 ? 0 : source.PixelWidth));
+            w.Write((byte)(source.PixelHeight >= 256 ? 0 : source.PixelHeight));
+            w.Write((byte)0); // keine Palette
+            w.Write((byte)0); // reserviert
+            w.Write((ushort)1); // Farbebenen
+            w.Write((ushort)32); // Bit pro Pixel
+            w.Write(pngBytes.Length);
+            w.Write(6 + 16); // Offset der Bilddaten
+            w.Write(pngBytes);
+        }
+        ico.Position = 0;
+        return new System.Drawing.Icon(ico);
+    }
 
     public static ImageSource Render(UsageSnapshot? snap, string style, bool signedIn, bool hasError)
     {
