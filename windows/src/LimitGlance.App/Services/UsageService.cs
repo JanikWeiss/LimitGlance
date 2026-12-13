@@ -115,11 +115,13 @@ public sealed class UsageService
             }
             catch (UsageException e)
             {
+                Log.Error($"Abruf fehlgeschlagen: {e.Kind}, HTTP {e.StatusCode?.ToString() ?? "-"}");
                 LastError = e;
                 _policy.RecordFailure();
             }
             catch (Exception e)
             {
+                Log.Error("Abruf fehlgeschlagen (unerwartet)", e);
                 LastError = new UsageException(UsageErrorKind.Network, e.Message, inner: e);
                 _policy.RecordFailure();
             }

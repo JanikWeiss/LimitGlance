@@ -27,6 +27,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        InstallCrashHandlers();
 
         // Vorschaubilder mit Beispieldaten erzeugen und beenden: LimitGlance.exe --render-screenshots <Ordner>
         var renderIndex = Array.IndexOf(e.Args, "--render-screenshots");
@@ -50,6 +51,7 @@ public partial class App : Application
             return;
         }
 
+        Log.Info($"Start {typeof(App).Assembly.GetName().Version} auf {Environment.OSVersion.VersionString}, {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}");
         var settings = Storage.LoadSettings();
         Theme.ApplyColors(settings.Colors);
         Theme.Apply();
@@ -99,6 +101,43 @@ public partial class App : Application
             settings.FirstRunDone = true;
             Storage.SaveSettings(settings);
         }
+    }
+
+    private bool _showingError;
+
+    /// <summary>
+    /// Fängt Fehler ab, die sonst die ganze App wortlos beenden würden: Fehler im UI-Thread werden geloggt
+    /// und angezeigt, die App läuft weiter. Fehler in anderen Threads werden vor dem Beenden noch geloggt.
+    /// </summary>
+    private void InstallCrashHandlers()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log.Error("Unbehandelter Fehler im UI-Thread", args.Exception);
+            args.Handled = true;
+            ShowError(args.Exception);
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            Log.Error($"Unbehandelter Fehler (App wird beendet: {args.IsTerminating})", args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            Log.Error("Unbeobachteter Fehler in einer Hintergrundaufgabe", args.Exception);
+            args.SetObserved();
+        };
+    }
+
+    private void ShowError(Exception ex)
+    {
+        if (_showingError) return; // nicht mehrere Meldungen übereinander stapeln
+        _showingError = true;
+        try
+        {
+            var inner = ex is AggregateException { InnerException: { } i } ? i : ex;
+            MessageBox.Show(T("error.unexpected.body", inner.Message, Log.FilePath), T("error.unexpected.title"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        catch { }
+        finally { _showingError = false; }
     }
 
     private ContextMenu BuildMenu()
@@ -191,6 +230,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Log.Info($"Beendet (Code {e.ApplicationExitCode})");
         _trayWeekly?.Dispose();
         _tray?.Dispose();
         _singleInstance?.Dispose();

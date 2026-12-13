@@ -107,6 +107,10 @@ public enum L10n {
         "login.manual.hint": ("Nur für Fortgeschrittene: Wert des Cookies „sessionKey“ von claude.ai (beginnt mit sk-ant-sid).",
                               "Advanced: value of the claude.ai cookie “sessionKey” (starts with sk-ant-sid)."),
 
+        "error.unexpected.title": ("LimitGlance: Fehler", "LimitGlance: error"),
+        "error.unexpected.body": ("Es ist ein unerwarteter Fehler aufgetreten:\n\n{0}\n\nDetails stehen in der Logdatei:\n{1}", "An unexpected error occurred:\n\n{0}\n\nDetails are in the log file:\n{1}"),
+        "login.webviewFailed": ("Der Anmeldebrowser (Microsoft Edge WebView2) ist abgestürzt. Fenster schließen und LimitGlance neu starten. Hilft das nicht, unten den Session-Key manuell eingeben.", "The sign-in browser (Microsoft Edge WebView2) crashed. Close this window and restart LimitGlance. If that doesn't help, enter the session key manually below."),
+
         "settings.title": ("Einstellungen", "Settings"),
         "settings.general": ("Allgemein", "General"),
         "settings.autostart": ("Beim Anmelden starten", "Launch at login"),
