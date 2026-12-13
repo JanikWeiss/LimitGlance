@@ -82,7 +82,7 @@ jobs:
           cp "$DATA/Documents/screenshots/"*.png "$OUT/" || echo "Keine Widget-Bilder gefunden"
           ls -la "$OUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-apple
           path: shots/
@@ -105,7 +105,7 @@ jobs:
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Zeitüberschreitung" }
           Get-ChildItem shots
           if ($p.ExitCode -ne 0) { throw "Exit-Code $($p.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-windows
           path: shots/

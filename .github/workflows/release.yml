@@ -43,7 +43,7 @@ jobs:
         run: |
           ARCH="${{ matrix.rid }}"; ARCH="${ARCH#win-}"
           mkdir dist && cp out/LimitGlance.exe "dist/LimitGlance-windows-$ARCH.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.rid }}
           path: dist/*
@@ -86,7 +86,7 @@ jobs:
           ditto -c -k --keepParent "$APP" dist/LimitGlance-mac.zip
           mkdir dmg && cp -R "$APP" dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname LimitGlance -srcfolder dmg -ov -format UDZO dist/LimitGlance-mac.dmg
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mac
           path: dist/*
