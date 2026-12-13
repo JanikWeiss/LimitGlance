@@ -82,7 +82,7 @@ public enum L10n {
 
         "error.notSignedIn": ("Nicht angemeldet", "Not signed in"),
         "error.unauthorized": ("Anmeldung abgelaufen. Bitte neu anmelden.", "Session expired. Please sign in again."),
-        "error.cloudflare": ("claude.ai hat die Anfrage kurz blockiert. Neuer Versuch folgt automatisch.", "claude.ai briefly blocked the request. Retrying automatically."),
+        "error.cloudflare": ("claude.ai verlangt gerade eine Browser-Prüfung. LimitGlance versucht es später erneut. Bleibt der Fehler, bitte neu anmelden.", "claude.ai is asking for a browser check. LimitGlance will try again later. If this persists, please sign in again."),
         "error.rateLimited": ("Zu viele Anfragen. Nächster Versuch in {0}.", "Too many requests. Next try in {0}."),
         "error.network": ("Keine Verbindung zu claude.ai", "Can't reach claude.ai"),
         "error.server": ("claude.ai antwortet mit Fehler {0}", "claude.ai responded with error {0}"),

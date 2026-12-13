@@ -31,22 +31,29 @@ public class PolicyTests
     [Fact]
     public void BacksOffExponentially()
     {
-        var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(2) };
+        var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(5) };
         var err = new UsageException(UsageErrorKind.Network);
         p.RecordFailure();
-        Assert.Equal(TimeSpan.FromMinutes(2), p.NextDelay(null, Now, err));
+        Assert.Equal(TimeSpan.FromMinutes(5), p.NextDelay(null, Now, err));
         p.RecordFailure();
-        Assert.Equal(TimeSpan.FromMinutes(4), p.NextDelay(null, Now, err));
+        Assert.Equal(TimeSpan.FromMinutes(10), p.NextDelay(null, Now, err));
         for (var i = 0; i < 10; i++) p.RecordFailure();
         Assert.Equal(RefreshPolicy.MaximumBackoff, p.NextDelay(null, Now, err));
         p.RecordSuccess();
-        Assert.Equal(TimeSpan.FromMinutes(2), p.NextDelay(null, Now));
+        Assert.Equal(TimeSpan.FromMinutes(5), p.NextDelay(null, Now));
+    }
+
+    [Fact]
+    public void NeverPollsMoreOftenThanEveryFiveMinutes()
+    {
+        var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(1) };
+        Assert.Equal(TimeSpan.FromMinutes(5), p.NextDelay(Snap(10, Now.AddHours(2)), Now));
     }
 
     [Fact]
     public void RespectsRetryAfter()
     {
-        var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(2) };
+        var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(5) };
         p.RecordFailure();
         var err = new UsageException(UsageErrorKind.RateLimited, retryAfter: TimeSpan.FromMinutes(10));
         Assert.Equal(TimeSpan.FromMinutes(10), p.NextDelay(null, Now, err));

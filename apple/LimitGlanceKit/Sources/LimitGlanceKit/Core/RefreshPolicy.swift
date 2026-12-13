@@ -2,13 +2,13 @@ import Foundation
 
 /// Wann wird das nächste Mal aktualisiert? Gleiches Verhalten wie RefreshPolicy.cs.
 public struct RefreshPolicy: Sendable {
-    public static let minimumInterval: TimeInterval = 60
+    public static let minimumInterval: TimeInterval = 5 * 60
     public static let maximumBackoff: TimeInterval = 30 * 60
 
-    public var interval: TimeInterval = 3 * 60
+    public var interval: TimeInterval = 5 * 60
     public private(set) var consecutiveFailures = 0
 
-    public init(interval: TimeInterval = 3 * 60) { self.interval = interval }
+    public init(interval: TimeInterval = 5 * 60) { self.interval = interval }
 
     public mutating func recordSuccess() { consecutiveFailures = 0 }
     public mutating func recordFailure() { consecutiveFailures = min(consecutiveFailures + 1, 10) }

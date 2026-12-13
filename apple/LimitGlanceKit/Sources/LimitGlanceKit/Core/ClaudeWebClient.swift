@@ -1,17 +1,11 @@
 import Foundation
 
-/// Ausweichweg, wenn Cloudflare direkte Anfragen blockiert (z. B. über ein unsichtbares WKWebView).
-public protocol BrowserFetcher: Sendable {
-    func fetch(url: URL) async -> (status: Int, body: Data, cookies: [HTTPCookie])
-}
-
 /// Liest die Nutzungsdaten von claude.ai – dieselben wie unter Einstellungen > Nutzung.
 /// Inoffiziell, siehe docs/API.md. Verhalten identisch zu ClaudeWebClient.cs.
 public final class ClaudeWebClient: @unchecked Sendable {
     public static let baseURL = URL(string: "https://claude.ai")!
 
     private let session: URLSession
-    public var browserFallback: BrowserFetcher?
     /// Organisationen, bei denen claude.ai die Abfrage der Resets (?cedar_ember=1) ablehnt.
     private var resetsQueryRejected = Set<String>()
     private let lock = NSLock()
@@ -19,7 +13,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
     /// Zusatzparameter, mit dem claude.ai die gutgeschriebenen Resets mitliefert (Block "cedar_ember").
     public static let resetsQuery = "cedar_ember=1"
 
-    public init(session: URLSession? = nil, browserFallback: BrowserFetcher? = nil) {
+    public init(session: URLSession? = nil) {
         if let session {
             self.session = session
         } else {
@@ -33,7 +27,6 @@ public final class ClaudeWebClient: @unchecked Sendable {
             config.timeoutIntervalForResource = 30
             self.session = URLSession(configuration: config)
         }
-        self.browserFallback = browserFallback
     }
 
     public func organizations(_ creds: inout Credentials) async throws -> [Organization] {
@@ -55,7 +48,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
 
         if snap.extra == nil, !UsageParser.hasExtraUsageField(data) {
             // Ältere Antworten ohne extra_usage: Zusatznutzung über eigenen Endpunkt.
-            if let overage = try? await get("/api/organizations/\(orgId)/overage_spend_limit", &creds, allowFallback: false),
+            if let overage = try? await get("/api/organizations/\(orgId)/overage_spend_limit", &creds),
                let extra = UsageParser.parseExtra(overage) {
                 snap = (try? UsageParser.parseUsage(data, fetchedAt: snap.fetchedAt, fallbackExtra: extra)) ?? snap
             }
@@ -133,7 +126,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
 
     // MARK: - HTTP
 
-    private func get(_ path: String, _ creds: inout Credentials, query: String? = nil, allowFallback: Bool = true) async throws -> Data {
+    private func get(_ path: String, _ creds: inout Credentials, query: String? = nil) async throws -> Data {
         guard creds.isValid else { throw UsageError.notSignedIn }
         var url = Self.baseURL.appendingPathComponent(String(path.dropFirst()))
         if let query, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
@@ -160,13 +153,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
 
         let retryAfter = (headerFields.first { $0.key.lowercased() == "retry-after" }?.value).flatMap(TimeInterval.init)
         guard let error = Self.classify(status: http.statusCode, body: data, retryAfter: retryAfter) else { return data }
-
-        if error == .cloudflare, allowFallback, let browser = browserFallback {
-            let (status, body, cookies) = await browser.fetch(url: url)
-            creds.apply(responseCookies: cookies)
-            if let e2 = Self.classify(status: status, body: body, retryAfter: nil) { throw e2 }
-            return body
-        }
+        // Bei einer Cloudflare-Prüfung wird bewusst nichts umgangen: Fehler melden, später erneut versuchen.
         throw error
     }
 

@@ -10,7 +10,7 @@ namespace LimitGlance.App.Views;
 
 public partial class SettingsWindow : Window
 {
-    private static readonly int[] Intervals = { 1, 2, 3, 5, 10, 15 };
+    private static readonly int[] Intervals = { 5, 10, 15, 30 };
     private readonly UsageService _service;
     private bool _loading = true;
 

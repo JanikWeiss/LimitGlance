@@ -6,7 +6,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
         case barsAndPercent, bars, percent
     }
 
-    public var intervalMinutes: Int = 3
+    public var intervalMinutes: Int = 5
     public var menuBarStyle: MenuBarStyle = .barsAndPercent
     public var notifySession = true
     public var notifyWeekly = true

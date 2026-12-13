@@ -14,13 +14,12 @@ public sealed class ClaudeWebClient
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
 
     private readonly HttpClient _http;
-    private readonly IBrowserFetcher? _browser;
     private readonly HashSet<string> _resetsQueryRejected = new();
 
     /// <summary>Zusatzparameter, mit dem claude.ai die gutgeschriebenen Resets mitliefert (Block "cedar_ember").</summary>
     public const string ResetsQuery = "cedar_ember=1";
 
-    public ClaudeWebClient(HttpMessageHandler? handler = null, IBrowserFetcher? browserFallback = null)
+    public ClaudeWebClient(HttpMessageHandler? handler = null)
     {
         handler ??= new SocketsHttpHandler
         {
@@ -32,7 +31,6 @@ public sealed class ClaudeWebClient
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
         };
         _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
-        _browser = browserFallback;
     }
 
     public async Task<IReadOnlyList<Organization>> GetOrganizationsAsync(Credentials creds, CancellationToken ct = default)
@@ -98,7 +96,7 @@ public sealed class ClaudeWebClient
         if (!UsageParser.IsSafeId(orgId)) return null;
         try
         {
-            var body = await GetAsync($"/api/organizations/{orgId}/overage_spend_limit", creds, ct, allowFallback: false).ConfigureAwait(false);
+            var body = await GetAsync($"/api/organizations/{orgId}/overage_spend_limit", creds, ct).ConfigureAwait(false);
             return UsageParser.ParseExtra(body);
         }
         catch (UsageException e) when (e.Kind is not UsageErrorKind.Unauthorized)
@@ -177,7 +175,7 @@ public sealed class ClaudeWebClient
         throw lastError ?? new UsageException(UsageErrorKind.NoOrganization);
     }
 
-    private async Task<string> GetAsync(string path, Credentials creds, CancellationToken ct, bool allowFallback = true)
+    private async Task<string> GetAsync(string path, Credentials creds, CancellationToken ct)
     {
         if (!creds.IsValid) throw new UsageException(UsageErrorKind.NotSignedIn);
         var url = BaseUrl + path;
@@ -206,14 +204,8 @@ public sealed class ClaudeWebClient
             var status = (int)resp.StatusCode;
             var error = Classify(status, body, resp.Headers.RetryAfter);
             if (error is null) return body;
-
-            if (error.Kind == UsageErrorKind.Cloudflare && allowFallback && _browser is not null)
-            {
-                var (s2, b2) = await _browser.FetchAsync(url, ct).ConfigureAwait(false);
-                var error2 = Classify(s2, b2, null);
-                if (error2 is null) return b2;
-                throw error2;
-            }
+            // Bei einer Cloudflare-Prüfung wird bewusst nichts umgangen: Fehler melden, später erneut versuchen
+            // (mit wachsendem Abstand). Hilft das nicht, meldet man sich im Anmeldefenster neu an.
             throw error;
         }
     }

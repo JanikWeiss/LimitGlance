@@ -36,7 +36,7 @@ public partial class LoginWindow : Window
         try
         {
             Log.Info("Anmeldefenster: starte WebView2");
-            await Web.EnsureCoreWebView2Async(await WebViewFetcher.CreateEnvironmentAsync());
+            await Web.EnsureCoreWebView2Async(await WebViewEnvironment.CreateAsync());
             Log.Info($"Anmeldefenster: WebView2 {Web.CoreWebView2.Environment.BrowserVersionString} bereit");
             Web.CoreWebView2.NavigationCompleted += (_, args) =>
             {

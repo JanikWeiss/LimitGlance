@@ -76,11 +76,11 @@ Die Testdaten in [`fixtures/`](../fixtures) mit den erwarteten Ergebnissen in `e
 | Antwort | Bedeutung | Reaktion |
 |---|---|---|
 | 401, 403 auf `/organizations` | Sitzung abgelaufen | „Bitte neu anmelden“, nur noch stündlich versuchen |
-| 403 mit HTML / 200 mit HTML | Cloudflare-Prüfung | Desktop: Abruf über unsichtbaren Browser; sonst später erneut |
+| 403 mit HTML / 200 mit HTML | Cloudflare-Prüfung | Nichts umgehen: Fehler anzeigen, später mit wachsendem Abstand erneut; bleibt es, neu anmelden |
 | 429 | zu viele Anfragen | `Retry-After` beachten, sonst exponentiell warten (max. 30 Min.) |
 | sonstige | Server/Netz | exponentiell warten |
 
-Standard-Intervall: alle 3 Minuten (einstellbar 1–15). Zusätzlich 20 Sekunden nach jedem Reset und beim Aufwachen aus dem Ruhezustand. Countdown und Zeitmarke werden lokal berechnet, dafür ist keine Anfrage nötig.
+Standard-Intervall: alle 5 Minuten (einstellbar 5, 10, 15 oder 30, nie öfter als alle 5 Minuten, auch nicht im Widget). Nach Fehlern wächst der Abstand bis 30 Minuten, bei Drosselung (429) gilt `Retry-After` bis 2 Stunden. Zusätzlich 20 Sekunden nach jedem Reset und beim Aufwachen aus dem Ruhezustand. Countdown und Zeitmarke werden lokal berechnet, dafür ist keine Anfrage nötig.
 
 ## Andere Wege, die wir bewusst nicht nutzen
 

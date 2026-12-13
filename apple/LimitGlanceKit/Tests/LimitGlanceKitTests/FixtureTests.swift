@@ -179,11 +179,12 @@ final class FormatAndPolicyTests: XCTestCase {
     }
 
     func testRefreshPolicy() {
-        var p = RefreshPolicy(interval: 120)
-        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now), 120)
+        XCTAssertEqual(RefreshPolicy(interval: 60).nextDelay(snapshot: nil, now: now), 300) // nie öfter als alle 5 Minuten
+        var p = RefreshPolicy(interval: 300)
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now), 300)
         p.recordFailure(); p.recordFailure()
-        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .network("x")), 240)
-        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .rateLimited(retryAfter: 600)), 600)
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .network("x")), 600)
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .rateLimited(retryAfter: 1200)), 1200)
     }
 
     func testNotifications() {
