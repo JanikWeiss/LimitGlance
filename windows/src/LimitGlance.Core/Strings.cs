@@ -117,6 +117,7 @@ public static class Strings
         ["colors.critical"] = ("Kritisch (ab 90 %)", "Critical (from 90 %)"),
         ["colors.reset"] = ("Standardfarben wiederherstellen", "Restore default colors"),
         ["colors.footer"] = ("Gilt für Übersicht, Symbol und Widget.", "Used in the overview, the icon and the widget."),
+        ["colors.footer.windows"] = ("Gilt für die Übersicht und die Symbole in der Taskleiste.", "Used in the overview and the taskbar icons."),
         ["settings.notifications"] = ("Benachrichtigungen", "Notifications"),
         ["settings.notify.session"] = ("Bei 90 % im 5-Stunden-Fenster", "At 90 % of the 5-hour window"),
         ["settings.notify.weekly"] = ("Bei 75 % und 90 % des Wochenlimits", "At 75 % and 90 % of the weekly limit"),

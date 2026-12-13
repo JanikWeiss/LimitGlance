@@ -31,7 +31,7 @@ public partial class SettingsWindow : Window
         StyleBars.Content = T("settings.trayStyle.bars");
         StyleNumber.Content = T("settings.trayStyle.number");
         ColorsHeader.Text = T("settings.colors");
-        ColorsFooter.Text = T("colors.footer");
+        ColorsFooter.Text = T("colors.footer.windows");
         ColorsResetButton.Content = T("colors.reset");
         BuildColorRows();
         NotifyHeader.Text = T("settings.notifications");
