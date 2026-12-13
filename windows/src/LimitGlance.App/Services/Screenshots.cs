@@ -54,6 +54,20 @@ public static class Screenshots
                 }
             }
 
+            // Beispiel mit eigenen Farben (blau/pink)
+            Theme.ApplyColors(new ColorSettings { Session = "#3B82F6", Weekly = "#EC4899" });
+            service.EnterDemo(DemoScenario.Normal);
+            var customFlyout = new FlyoutWindow(service);
+            var customImage = await RenderWindowAsync(customFlyout);
+            customFlyout.Close();
+            var customTray = new[]
+            {
+                TrayIconRenderer.Render(service.Snapshot, "twoNumbers", service.IsSignedIn, false),
+                TrayIconRenderer.RenderWeekly(service.Snapshot, service.IsSignedIn),
+            };
+            Save(RenderElement(Scene(customImage, customTray, dark)), Path.Combine(dir, $"windows-scene-customColors-{scheme}.png"), log);
+            Theme.ApplyColors(null);
+
             service.EnterDemo(DemoScenario.Normal);
             var settings = new SettingsWindow(service);
             Save(await RenderWindowAsync(settings), Path.Combine(dir, $"windows-settings-{scheme}.png"), log);

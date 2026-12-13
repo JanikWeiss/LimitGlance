@@ -140,6 +140,21 @@ final class FormatAndPolicyTests: XCTestCase {
         XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-15T09:00:00Z")!, now: now, timeZone: berlin), "Di. 10:00")
     }
 
+    func testHexColors() {
+        XCTAssertEqual(ColorSettings.rgb("#2BB0A6").map { [$0.r, $0.g, $0.b] }, [0x2B / 255.0, 0xB0 / 255.0, 0xA6 / 255.0])
+        XCTAssertNil(ColorSettings.rgb("#12345"))
+        XCTAssertNil(ColorSettings.rgb("#GGGGGG"))
+        XCTAssertEqual(ColorSettings.hex(r: 0xEF / 255.0, g: 0x44 / 255.0, b: 0x44 / 255.0), "#EF4444")
+        XCTAssertTrue(ColorSettings().isDefault)
+    }
+
+    func testOldSettingsWithoutColorsStillDecode() throws {
+        let old = #"{"intervalMinutes":5,"menuBarStyle":"bars","notifySession":true,"notifyWeekly":true,"notifyReset":false,"sentNotificationKeys":[]}"#
+        let s = try JSONDecoder().decode(AppSettings.self, from: Data(old.utf8))
+        XCTAssertEqual(s.intervalMinutes, 5)
+        XCTAssertNil(s.colors)
+    }
+
     func testResetCreditTexts() {
         let soon = ResetCredit(kind: .full, count: 2, expiresAt: IsoDate.parse("2026-12-14T10:00:00Z"), usableNow: true)
         let later = ResetCredit(kind: .model, modelName: "Fable", count: 2, expiresAt: IsoDate.parse("2027-03-09T07:59:00Z"), usableNow: false)

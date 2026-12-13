@@ -18,6 +18,11 @@ enum DemoMode {
         ProcessInfo.processInfo.arguments.contains("-demoSettings")
     }
 
+    /// -demoColors: Beispiel mit eigenen Farben (blau/pink)
+    static var useDemoColors: Bool {
+        ProcessInfo.processInfo.arguments.contains("-demoColors")
+    }
+
     static var shouldRenderWidgets: Bool {
         ProcessInfo.processInfo.arguments.contains("-renderWidgets")
     }

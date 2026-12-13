@@ -42,7 +42,7 @@ Beim ersten Start öffnet sich automatisch ein Fenster mit der Anmeldeseite von 
 
 - Oben rechts in der **Menüleiste** erscheinen zwei kleine Balken (oben 5 Stunden, unten Woche) und die Prozentzahl des 5-Stunden-Fensters.
 - **Klick darauf** öffnet die Übersicht mit Countdown, Zeitmarke, Modell-Limits und Zusatznutzung.
-- Das **Zahnrad** öffnet die Einstellungen: Autostart, wie oft aktualisiert wird, Darstellung in der Menüleiste, Benachrichtigungen, Organisation wechseln, Abmelden.
+- Das **Zahnrad** öffnet die Einstellungen: Autostart, wie oft aktualisiert wird, Darstellung in der Menüleiste, eigene Farben, Benachrichtigungen, Organisation wechseln, Abmelden.
 - Benachrichtigungen: Beim ersten Mal fragt macOS, ob LimitGlance Mitteilungen senden darf → **Erlauben**.
 
 ## Updates

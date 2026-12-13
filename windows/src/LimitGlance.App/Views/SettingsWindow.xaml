@@ -35,14 +35,21 @@
                     <TextBlock x:Name="IntervalLabel" VerticalAlignment="Center" />
                     <ComboBox x:Name="IntervalBox" Width="110" HorizontalAlignment="Right" SelectionChanged="Changed" />
                 </DockPanel>
-                <DockPanel Margin="0,8,0,4">
-                    <TextBlock x:Name="TrayStyleLabel" VerticalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <RadioButton x:Name="StyleTwoNumbers" GroupName="tray" Checked="Changed" />
-                        <RadioButton x:Name="StyleBars" GroupName="tray" Checked="Changed" />
-                        <RadioButton x:Name="StyleNumber" GroupName="tray" Checked="Changed" Margin="0" />
-                    </StackPanel>
-                </DockPanel>
+                <StackPanel Margin="0,10,0,4">
+                    <TextBlock x:Name="TrayStyleLabel" Margin="0,0,0,6" />
+                    <RadioButton x:Name="StyleTwoNumbers" GroupName="tray" Checked="Changed" Margin="0,0,0,6" />
+                    <RadioButton x:Name="StyleBars" GroupName="tray" Checked="Changed" Margin="0,0,0,6" />
+                    <RadioButton x:Name="StyleNumber" GroupName="tray" Checked="Changed" Margin="0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="ColorsHeader" Style="{StaticResource Section}" />
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel x:Name="ColorsPanel" />
+                <TextBlock x:Name="ColorsFooter" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" Margin="0,6,0,4" />
+                <Button x:Name="ColorsResetButton" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="ColorsReset_Click" Margin="-6,0,0,0" />
             </StackPanel>
         </Border>
 

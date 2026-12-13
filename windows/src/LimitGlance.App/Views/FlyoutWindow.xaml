@@ -29,7 +29,7 @@
                              Track="{DynamicResource TrackBrush}" Marker="{DynamicResource SubtleTextBrush}" Height="8" Margin="0,6,0,8" />
                     <Grid>
                         <TextBlock Text="{Binding ResetText}" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding PaceText}" FontSize="12" HorizontalAlignment="Right" Foreground="#F5A524" />
+                        <TextBlock Text="{Binding PaceText}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource WarningBrush}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -163,7 +163,7 @@
             <Border Background="{DynamicResource BannerBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,8"
                     Visibility="{Binding HasError, Converter={StaticResource Vis}}">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="#F5A524" Margin="0,2,8,0" />
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource WarningBrush}" Margin="0,2,8,0" />
                     <TextBlock Text="{Binding ErrorText}" FontSize="12" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>

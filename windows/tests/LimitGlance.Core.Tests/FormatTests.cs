@@ -30,6 +30,23 @@ public class FormatTests : IDisposable
         Assert.Equal("2 h 14 min", TimeFormat.Duration(TimeSpan.FromMinutes(134)));
     }
 
+    [Theory]
+    [InlineData("#2BB0A6", 0x2B, 0xB0, 0xA6)]
+    [InlineData("ef4444", 0xEF, 0x44, 0x44)]
+    public void ParsesHexColors(string hex, int r, int g, int b) =>
+        Assert.Equal(((byte)r, (byte)g, (byte)b), ColorSettings.Rgb(hex));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("#12345")]
+    [InlineData("#GGGGGG")]
+    [InlineData(null)]
+    public void InvalidHexFallsBack(string? hex)
+    {
+        Assert.Null(ColorSettings.Rgb(hex));
+        Assert.Equal(((byte)0x2B, (byte)0xB0, (byte)0xA6), ColorSettings.RgbOr(hex, ColorSettings.DefaultSession));
+    }
+
     [Fact]
     public void ResetCreditTexts()
     {

@@ -15,6 +15,8 @@ public sealed class AppSettings
     public bool NotifyReset { get; set; } = true;
     public List<string> SentNotificationKeys { get; set; } = new();
     public bool FirstRunDone { get; set; }
+    /// <summary>Eigene Farben; null = Standardfarben.</summary>
+    public ColorSettings? Colors { get; set; }
 }
 
 /// <summary>

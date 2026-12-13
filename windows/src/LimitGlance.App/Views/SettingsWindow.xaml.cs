@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
 using LimitGlance.App.Services;
 using LimitGlance.Core;
 using static LimitGlance.Core.Strings;
@@ -29,6 +30,10 @@ public partial class SettingsWindow : Window
         StyleTwoNumbers.ToolTip = T("settings.trayStyle.twoNumbers.hint");
         StyleBars.Content = T("settings.trayStyle.bars");
         StyleNumber.Content = T("settings.trayStyle.number");
+        ColorsHeader.Text = T("settings.colors");
+        ColorsFooter.Text = T("colors.footer.windows");
+        ColorsResetButton.Content = T("colors.reset");
+        BuildColorRows();
         NotifyHeader.Text = T("settings.notifications");
         NotifySessionBox.Content = T("settings.notify.session");
         NotifyWeeklyBox.Content = T("settings.notify.weekly");
@@ -86,6 +91,82 @@ public partial class SettingsWindow : Window
         _service.ApplySettings();
         SettingsChanged?.Invoke();
     }
+
+    // MARK: Farben – je Farbe eine Reihe runder Vorschläge, die gewählte hat einen Ring.
+
+    private static readonly (string Key, Func<ColorSettings, string> Get, Action<ColorSettings, string> Set)[] ColorRoles =
+    {
+        ("colors.session", c => c.Session, (c, v) => c.Session = v),
+        ("colors.weekly", c => c.Weekly, (c, v) => c.Weekly = v),
+        ("colors.warning", c => c.Warning, (c, v) => c.Warning = v),
+        ("colors.critical", c => c.Critical, (c, v) => c.Critical = v),
+    };
+
+    private void BuildColorRows()
+    {
+        ColorsPanel.Children.Clear();
+        var current = _service.Settings.Colors ?? new ColorSettings();
+        foreach (var role in ColorRoles)
+        {
+            var row = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
+            row.Children.Add(new TextBlock { Text = T(role.Key), Margin = new Thickness(0, 0, 0, 5) });
+            var swatches = new WrapPanel();
+            var selected = role.Get(current).ToUpperInvariant();
+            var presets = ColorSettings.Presets.Contains(selected) ? ColorSettings.Presets : ColorSettings.Presets.Append(selected).ToArray();
+            foreach (var hex in presets)
+            {
+                var (r, g, b) = ColorSettings.RgbOr(hex, ColorSettings.DefaultSession);
+                var isSelected = hex == selected;
+                var swatch = new Button
+                {
+                    Width = 26, Height = 26, Margin = new Thickness(0, 0, 4, 0), Cursor = System.Windows.Input.Cursors.Hand,
+                    ToolTip = hex, Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0),
+                    Template = SwatchTemplate(),
+                    Content = new System.Windows.Shapes.Ellipse
+                    {
+                        Width = 18, Height = 18,
+                        Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b)),
+                        Stroke = isSelected ? (System.Windows.Media.Brush)FindResource("TextBrush") : null,
+                        StrokeThickness = isSelected ? 2.5 : 0,
+                    },
+                };
+                var chosen = hex;
+                swatch.Click += (_, _) =>
+                {
+                    var c = _service.Settings.Colors ?? new ColorSettings();
+                    role.Set(c, chosen);
+                    SaveColors(c);
+                };
+                System.Windows.Automation.AutomationProperties.SetName(swatch, $"{T(role.Key)} {hex}");
+                swatches.Children.Add(swatch);
+            }
+            row.Children.Add(swatches);
+            ColorsPanel.Children.Add(row);
+        }
+        ColorsResetButton.IsEnabled = _service.Settings.Colors is { IsDefault: false };
+    }
+
+    private static ControlTemplate SwatchTemplate()
+    {
+        var t = new ControlTemplate(typeof(Button));
+        var p = new FrameworkElementFactory(typeof(ContentPresenter));
+        p.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        p.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+        t.VisualTree = p;
+        return t;
+    }
+
+    private void SaveColors(ColorSettings? c)
+    {
+        var s = _service.Settings;
+        s.Colors = c is { IsDefault: true } ? null : c;
+        Storage.SaveSettings(s);
+        Theme.ApplyColors(s.Colors);
+        BuildColorRows();
+        SettingsChanged?.Invoke();
+    }
+
+    private void ColorsReset_Click(object sender, RoutedEventArgs e) => SaveColors(null);
 
     private async void Org_Changed(object sender, RoutedEventArgs e)
     {

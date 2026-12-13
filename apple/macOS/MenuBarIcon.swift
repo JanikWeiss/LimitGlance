@@ -76,8 +76,12 @@ enum MenuBarIcon {
 }
 
 extension Palette {
-    static let nsSession = NSColor(srgbRed: 0x2B / 255, green: 0xB0 / 255, blue: 0xA6 / 255, alpha: 1)
-    static let nsWeekly = NSColor(srgbRed: 0x6E / 255, green: 0x6A / 255, blue: 0xF0 / 255, alpha: 1)
-    static let nsWarning = NSColor(srgbRed: 0xF5 / 255, green: 0xA5 / 255, blue: 0x24 / 255, alpha: 1)
-    static let nsCritical = NSColor(srgbRed: 0xEF / 255, green: 0x44 / 255, blue: 0x44 / 255, alpha: 1)
+    static func ns(_ hex: String, _ fallback: String) -> NSColor {
+        let c = ColorSettings.rgb(hex) ?? ColorSettings.rgb(fallback)!
+        return NSColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: 1)
+    }
+    static var nsSession: NSColor { ns(colors.session, ColorSettings.defaultSession) }
+    static var nsWeekly: NSColor { ns(colors.weekly, ColorSettings.defaultWeekly) }
+    static var nsWarning: NSColor { ns(colors.warning, ColorSettings.defaultWarning) }
+    static var nsCritical: NSColor { ns(colors.critical, ColorSettings.defaultCritical) }
 }
