@@ -40,6 +40,37 @@ public enum TimeFormat {
         return "\(weekday) \(timeText)"
     }
 
+    /// Innerhalb einer Woche wie `resetMoment` ("Mo. 09:00"), sonst als Datum ("09.03.2027").
+    public static func expiryMoment(_ date: Date, now: Date, timeZone: TimeZone = .current) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        let dayDiff = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day ?? 0
+        if dayDiff < 7 { return resetMoment(date, now: now, timeZone: timeZone) }
+        let f = DateFormatter()
+        f.locale = L10n.isGerman ? L10n.locale : Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = L10n.isGerman ? "dd.MM.yyyy" : "MMM d, yyyy"
+        return f.string(from: date)
+    }
+
+    /// "Voller Reset", "Fable-Reset", …
+    public static func resetTitle(_ r: ResetCredit) -> String {
+        switch r.kind {
+        case .session: return L10n.t("resets.kind.session")
+        case .weekly: return L10n.t("resets.kind.weekly")
+        case .full: return L10n.t("resets.kind.full")
+        case .model: return r.modelName.map { L10n.t("resets.kind.model", $0) } ?? L10n.t("resets.kind.modelGeneric")
+        case .other: return L10n.t("resets.kind.other")
+        }
+    }
+
+    /// "läuft ab Mo. 09:00 · gerade nicht einlösbar"
+    public static func resetDetail(_ r: ResetCredit, now: Date, timeZone: TimeZone = .current) -> String {
+        var parts = [r.expiresAt.map { L10n.t("resets.expires", expiryMoment($0, now: now, timeZone: timeZone)) } ?? L10n.t("resets.noExpiry")]
+        if !r.usableNow { parts.append(L10n.t("resets.notNow")) }
+        return parts.joined(separator: " · ")
+    }
+
     /// "Reset in 2 Std. 14 Min. · heute 18:20"
     public static func resetLine(_ limit: UsageLimit, now: Date, timeZone: TimeZone = .current) -> String {
         guard let reset = limit.resetsAt else { return L10n.t("reset.notStarted") }

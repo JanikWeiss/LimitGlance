@@ -2,51 +2,149 @@
   "_comment": "Erwartete Ergebnisse des Parsers. Wird von den Swift- und den C#-Tests gleichermaßen geprüft. Prozent 0-100, Zeiten als ISO 8601 (UTC, ganze Sekunden).",
   "pro_basic": {
     "status": "limits",
-    "session": { "percent": 42.0, "resetsAt": "2026-12-12T18:20:00Z" },
-    "weekly": { "percent": 18.0, "resetsAt": "2026-12-15T09:00:00Z" },
+    "session": {
+      "percent": 42.0,
+      "resetsAt": "2026-12-12T18:20:00Z"
+    },
+    "weekly": {
+      "percent": 18.0,
+      "resetsAt": "2026-12-15T09:00:00Z"
+    },
     "models": [],
-    "extra": null
+    "extra": null,
+    "resets": []
   },
   "team_limits_array": {
     "status": "limits",
-    "session": { "percent": 20.0, "resetsAt": "2026-12-12T19:00:00Z" },
-    "weekly": { "percent": 13.0, "resetsAt": "2026-12-17T08:00:00Z" },
-    "models": [ { "name": "Fable", "percent": 21.0, "resetsAt": "2026-12-17T08:00:00Z" } ],
-    "extra": null
+    "session": {
+      "percent": 20.0,
+      "resetsAt": "2026-12-12T19:00:00Z"
+    },
+    "weekly": {
+      "percent": 13.0,
+      "resetsAt": "2026-12-17T08:00:00Z"
+    },
+    "models": [
+      {
+        "name": "Fable",
+        "percent": 21.0,
+        "resetsAt": "2026-12-17T08:00:00Z"
+      }
+    ],
+    "extra": null,
+    "resets": []
   },
   "max_with_models": {
     "status": "limits",
-    "session": { "percent": 73.5, "resetsAt": "2026-12-12T20:00:00Z" },
-    "weekly": { "percent": 55.0, "resetsAt": "2026-12-16T12:00:00Z" },
+    "session": {
+      "percent": 73.5,
+      "resetsAt": "2026-12-12T20:00:00Z"
+    },
+    "weekly": {
+      "percent": 55.0,
+      "resetsAt": "2026-12-16T12:00:00Z"
+    },
     "models": [
-      { "name": "Sonnet", "percent": 30.0, "resetsAt": "2026-12-16T12:00:00Z" },
-      { "name": "Opus", "percent": 8.0, "resetsAt": "2026-12-16T12:00:00Z" }
+      {
+        "name": "Sonnet",
+        "percent": 30.0,
+        "resetsAt": "2026-12-16T12:00:00Z"
+      },
+      {
+        "name": "Opus",
+        "percent": 8.0,
+        "resetsAt": "2026-12-16T12:00:00Z"
+      }
     ],
-    "extra": { "enabled": true, "usedMinor": 1240.0, "limitMinor": 5000.0, "currency": "EUR" }
+    "extra": {
+      "enabled": true,
+      "usedMinor": 1240.0,
+      "limitMinor": 5000.0,
+      "currency": "EUR"
+    },
+    "resets": []
   },
   "enterprise_usage_based": {
     "status": "noWindowLimits",
     "session": null,
     "weekly": null,
     "models": [],
-    "extra": { "enabled": true, "usedMinor": 8812.5, "limitMinor": null, "currency": "USD" }
+    "extra": {
+      "enabled": true,
+      "usedMinor": 8812.5,
+      "limitMinor": null,
+      "currency": "USD"
+    },
+    "resets": []
   },
   "dashboard_disabled": {
     "status": "dashboardDisabled",
     "session": null,
     "weekly": null,
     "models": [],
-    "extra": null
+    "extra": null,
+    "resets": []
   },
   "ultra_no_session": {
     "status": "limits",
     "session": null,
-    "weekly": { "percent": 40.0, "resetsAt": "2026-12-14T00:00:00Z" },
+    "weekly": {
+      "percent": 40.0,
+      "resetsAt": "2026-12-14T00:00:00Z"
+    },
     "models": [],
-    "extra": null
+    "extra": null,
+    "resets": []
   },
   "overage_spend_limit": {
     "_comment": "Antwort von /overage_spend_limit, separat geparst",
-    "extra": { "enabled": true, "usedMinor": 21.0, "limitMinor": 10000.0, "currency": "EUR" }
+    "extra": {
+      "enabled": true,
+      "usedMinor": 21.0,
+      "limitMinor": 10000.0,
+      "currency": "EUR"
+    }
+  },
+  "limit_resets": {
+    "status": "limits",
+    "session": {
+      "percent": 100.0,
+      "resetsAt": "2026-12-12T17:30:00Z"
+    },
+    "weekly": {
+      "percent": 64.0,
+      "resetsAt": "2026-12-17T08:00:00Z"
+    },
+    "models": [
+      {
+        "name": "Fable",
+        "percent": 40.0,
+        "resetsAt": "2026-12-17T08:00:00Z"
+      }
+    ],
+    "extra": null,
+    "resets": [
+      {
+        "kind": "full",
+        "model": null,
+        "count": 2,
+        "expiresAt": "2026-12-14T10:00:00Z",
+        "usableNow": true
+      },
+      {
+        "kind": "model",
+        "model": "Fable",
+        "count": 2,
+        "expiresAt": "2027-03-09T07:59:00Z",
+        "usableNow": false
+      },
+      {
+        "kind": "session",
+        "model": null,
+        "count": 1,
+        "expiresAt": null,
+        "usableNow": true
+      }
+    ]
   }
 }

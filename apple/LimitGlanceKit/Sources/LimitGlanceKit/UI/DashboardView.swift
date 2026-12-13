@@ -73,6 +73,72 @@ public struct ModelRow: View {
     }
 }
 
+/// Gutgeschriebene Resets (nur in der Übersicht, nicht im Widget).
+/// Einlösen geht nur auf claude.ai, deshalb öffnet der Knopf die Nutzungsseite.
+public struct ResetsCard: View {
+    var resets: [ResetCredit]
+    var now: Date
+
+    public init(resets: [ResetCredit], now: Date) {
+        self.resets = resets
+        self.now = now
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L10n.t("resets.title")).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Link(destination: URL(string: "https://claude.ai/settings/usage")!) {
+                    HStack(spacing: 3) {
+                        Text(L10n.t("resets.redeem"))
+                        Image(systemName: "arrow.up.right").font(.caption2.weight(.semibold))
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Palette.session)
+                }
+                .help(L10n.t("resets.redeem.help"))
+            }
+            ForEach(Array(resets.enumerated()), id: \.offset) { _, r in
+                HStack(alignment: .center, spacing: 10) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(color(r).opacity(r.usableNow ? 1 : 0.55), in: Circle())
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(TimeFormat.resetTitle(r)).font(.subheadline.weight(.medium)).lineLimit(1)
+                        Text(TimeFormat.resetDetail(r, now: now))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                    }
+                    Spacer(minLength: 4)
+                    Text("×\(r.count)")
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .monospacedDigit()
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(color(r).opacity(0.15), in: Capsule())
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func color(_ r: ResetCredit) -> Color {
+        switch r.kind {
+        case .session, .full: return Palette.session
+        case .weekly: return Palette.weekly
+        case .model, .other: return Palette.model
+        }
+    }
+}
+
 /// Der komplette Inhalt: Limits, Modelle, Zusatznutzung, Hinweise, Fehler.
 /// Wird im Menüleisten-Popover (Mac) und auf dem Hauptbildschirm (iPhone) verwendet.
 public struct DashboardView: View {
@@ -109,6 +175,7 @@ public struct DashboardView: View {
                         .background(Palette.cardBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     if let extra = snap.extra, extra.enabled { extraCard(extra) }
+                    if !snap.resets.isEmpty { ResetsCard(resets: snap.resets, now: now) }
                     if snap.status != .limits { statusCard(snap.status) }
                 } else if store.lastError == nil {
                     ProgressView().padding(30)

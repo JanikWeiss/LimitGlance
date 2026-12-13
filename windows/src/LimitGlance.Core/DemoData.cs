@@ -47,13 +47,26 @@ public static class DemoData
                     Limit(LimitKind.Session, null, 42, TimeSpan.FromMinutes(2 * 60 + 14)),
                     Limit(LimitKind.Weekly, null, 18, week),
                     new[] { Limit(LimitKind.ModelWeekly, "Opus", 11, week) },
-                    null) { OrganizationId = "demo", OrganizationName = "Beispiel GmbH" };
+                    null)
+                {
+                    OrganizationId = "demo", OrganizationName = "Beispiel GmbH",
+                    Resets = new[] { new ResetCredit(ResetKind.Full, null, 2, now + TimeSpan.FromHours(2 * 24 + 5), true) },
+                };
             case DemoScenario.Critical:
                 return new UsageSnapshot(now.AddSeconds(-90), PlanStatus.Limits,
                     Limit(LimitKind.Session, null, 93, TimeSpan.FromMinutes(3 * 60 + 5)),
                     Limit(LimitKind.Weekly, null, 78, shortWeek),
                     new[] { Limit(LimitKind.ModelWeekly, "Opus", 64, shortWeek), Limit(LimitKind.ModelWeekly, "Sonnet", 22, shortWeek) },
-                    new ExtraUsage(true, 1240, 5000, "EUR")) { OrganizationId = "demo", OrganizationName = "Beispiel GmbH" };
+                    new ExtraUsage(true, 1240, 5000, "EUR"))
+                {
+                    OrganizationId = "demo", OrganizationName = "Beispiel GmbH",
+                    Resets = new[]
+                    {
+                        new ResetCredit(ResetKind.Full, null, 1, now + TimeSpan.FromHours(28), true),
+                        new ResetCredit(ResetKind.Model, "Opus", 2, now + TimeSpan.FromDays(86), false),
+                        new ResetCredit(ResetKind.Session, null, 1, null, true),
+                    },
+                };
             case DemoScenario.UsageBased:
                 return new UsageSnapshot(now.AddSeconds(-20), PlanStatus.NoWindowLimits, null, null, Array.Empty<UsageLimit>(),
                     new ExtraUsage(true, 8812, null, "EUR")) { OrganizationId = "demo", OrganizationName = "Beispiel AG" };

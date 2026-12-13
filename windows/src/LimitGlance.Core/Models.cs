@@ -55,6 +55,27 @@ public sealed record UsageLimit(
         ElapsedFraction(now) is { } f && EffectivePercent(now) / 100.0 > f + 0.05;
 }
 
+/// <summary>Art eines gutgeschriebenen Resets.</summary>
+public enum ResetKind
+{
+    /// <summary>setzt nur das 5-Stunden-Fenster zurück</summary>
+    Session,
+    /// <summary>setzt nur das Wochenlimit zurück</summary>
+    Weekly,
+    /// <summary>setzt 5 Stunden und Woche zurück</summary>
+    Full,
+    /// <summary>5 Stunden plus die Wochennutzung eines Modells (z. B. Fable)</summary>
+    Model,
+    /// <summary>unbekannte Art</summary>
+    Other,
+}
+
+/// <summary>
+/// Gutgeschriebene Resets, die man auf claude.ai unter Einstellungen → Nutzung einlösen kann ("Reset for free").
+/// Mehrere gleicher Art werden zusammengefasst; ExpiresAt ist der früheste Ablauf.
+/// </summary>
+public sealed record ResetCredit(ResetKind Kind, string? ModelName, int Count, DateTimeOffset? ExpiresAt, bool UsableNow);
+
 /// <summary>Zusatznutzung / Ausgabenlimit. Beträge in der kleinsten Währungseinheit (Cent).</summary>
 public sealed record ExtraUsage(bool Enabled, double? UsedMinor, double? LimitMinor, string Currency, bool OutOfCredits = false)
 {
@@ -75,6 +96,9 @@ public sealed record UsageSnapshot(
 {
     public string? OrganizationName { get; init; }
     public string? OrganizationId { get; init; }
+
+    /// <summary>Verfügbare Resets (leer, wenn keine oder unbekannt).</summary>
+    public IReadOnlyList<ResetCredit> Resets { get; init; } = Array.Empty<ResetCredit>();
 
     /// <summary>Alle Zeitfenster-Limits in Anzeige-Reihenfolge.</summary>
     public IEnumerable<UsageLimit> AllLimits()

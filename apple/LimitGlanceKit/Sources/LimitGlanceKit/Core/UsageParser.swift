@@ -49,7 +49,66 @@ public enum UsageParser {
         else { status = .noData }
 
         return UsageSnapshot(fetchedAt: fetchedAt, status: status, session: session, weekly: weekly,
-                             models: models, extra: extra)
+                             models: models, extra: extra, resets: parseResets(root, now: fetchedAt))
+    }
+
+    /// Gutgeschriebene Resets aus dem Block "cedar_ember" (nur mit ?cedar_ember=1 abgefragt).
+    /// Gezählt werden Gutschriften, die nicht pausiert, schon gestartet und noch nicht abgelaufen sind.
+    /// Gleiche Art wird zusammengefasst, sortiert nach Ablauf (ohne Ablauf zuletzt).
+    static func parseResets(_ root: [String: Any], now: Date) -> [ResetCredit] {
+        guard let block = root["cedar_ember"] as? [String: Any], (block["eligible"] as? Bool) == true,
+              let grants = block["grants"] as? [Any], grants.count <= 200 else { return [] }
+        // Modelle mit eigenem Wochenlimit (für den Namen eines Modell-Resets)
+        var scoped: [String] = []
+        for case let e as [String: Any] in (root["limits"] as? [Any]) ?? [] where (e["kind"] as? String) == "weekly_scoped" {
+            if let name = ((e["scope"] as? [String: Any])?["model"] as? [String: Any])?["display_name"] as? String,
+               !name.isEmpty, !scoped.contains(name) { scoped.append(name) }
+        }
+        var groups: [ResetCredit] = []
+        for case let g as [String: Any] in grants {
+            guard let leftValue = number(g["resets_left"]), leftValue >= 1, leftValue <= 50,
+                  leftValue == leftValue.rounded() else { continue }
+            if (g["paused"] as? Bool) == true { continue }
+            if let s = g["starts_at"] as? String {
+                guard let start = IsoDate.parse(s) else { continue }
+                if start > now { continue }
+            }
+            var end: Date?
+            if let e = g["ends_at"] as? String {
+                guard let parsed = IsoDate.parse(e) else { continue }
+                if parsed <= now { continue }
+                end = parsed
+            }
+            let clears = (g["clears"] as? [Any])?.compactMap { $0 as? String } ?? []
+            let (kind, model) = resetKind(clears, scopedModels: scoped)
+            let usable = (g["usable_now"] as? Bool) == true
+            if let i = groups.firstIndex(where: { $0.kind == kind && $0.modelName == model }) {
+                groups[i].count += Int(leftValue)
+                groups[i].usableNow = groups[i].usableNow || usable
+                if let end, groups[i].expiresAt.map({ end < $0 }) ?? true { groups[i].expiresAt = end }
+            } else {
+                groups.append(ResetCredit(kind: kind, modelName: model, count: Int(leftValue), expiresAt: end, usableNow: usable))
+            }
+        }
+        if groups.reduce(0, { $0 + $1.count }) > 50 { return [] }
+        // stabil sortieren (wie C#): bei gleichem Ablauf bleibt die Reihenfolge der Antwort
+        return groups.enumerated().sorted {
+            let a = $0.element.expiresAt ?? .distantFuture, b = $1.element.expiresAt ?? .distantFuture
+            return a != b ? a < b : $0.offset < $1.offset
+        }.map(\.element)
+    }
+
+    private static func resetKind(_ clears: [String], scopedModels: [String]) -> (ResetCredit.Kind, String?) {
+        let five = clears.contains("five_hour")
+        let week = clears.contains("seven_day")
+        if five && week { return (.full, nil) }
+        if week { return (.weekly, nil) }
+        if clears.contains(where: { $0.hasPrefix("seven_day_") }) {
+            // Modell-Reset: Name nur, wenn es genau ein Modell-Limit gibt
+            return (.model, scopedModels.count == 1 ? scopedModels[0] : nil)
+        }
+        if five { return (.session, nil) }
+        return (.other, nil)
     }
 
     /// True, wenn die Antwort ein Feld "extra_usage" enthält (auch wenn es null ist).

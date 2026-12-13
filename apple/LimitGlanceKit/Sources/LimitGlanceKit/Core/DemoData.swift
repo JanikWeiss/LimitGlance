@@ -30,7 +30,8 @@ public enum DemoScenario: String, CaseIterable, Sendable {
                 models: [UsageLimit(kind: .modelWeekly, name: "Opus", percent: 11, resetsAt: now.addingTimeInterval(4 * 86400 + 3 * 3600))],
                 extra: nil,
                 organizationId: "demo",
-                organizationName: "Beispiel GmbH")
+                organizationName: "Beispiel GmbH",
+                resets: [ResetCredit(kind: .full, count: 2, expiresAt: now.addingTimeInterval(2 * 86400 + 5 * 3600), usableNow: true)])
         case .critical:
             return UsageSnapshot(
                 fetchedAt: now.addingTimeInterval(-90),
@@ -43,7 +44,12 @@ public enum DemoScenario: String, CaseIterable, Sendable {
                 ],
                 extra: ExtraUsage(enabled: true, usedMinor: 1240, limitMinor: 5000, currency: "EUR"),
                 organizationId: "demo",
-                organizationName: "Beispiel GmbH")
+                organizationName: "Beispiel GmbH",
+                resets: [
+                    ResetCredit(kind: .full, count: 1, expiresAt: now.addingTimeInterval(86400 + 4 * 3600), usableNow: true),
+                    ResetCredit(kind: .model, modelName: "Opus", count: 2, expiresAt: now.addingTimeInterval(86 * 86400), usableNow: false),
+                    ResetCredit(kind: .session, count: 1, expiresAt: nil, usableNow: true),
+                ])
         case .usageBased:
             return UsageSnapshot(
                 fetchedAt: now.addingTimeInterval(-20),
