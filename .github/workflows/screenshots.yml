@@ -17,7 +17,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Xcode wählen und Projekt erzeugen
         run: |
@@ -85,7 +85,7 @@ jobs:
           cp "$DATA/Documents/screenshots/"*.png "$OUT/" || echo "Keine Widget-Bilder gefunden"
           ls -la "$OUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-apple
           path: shots/
@@ -95,8 +95,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
       - name: App bauen und Bilder zeichnen
@@ -108,7 +108,7 @@ jobs:
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Zeitüberschreitung" }
           Get-ChildItem shots
           if ($p.ExitCode -ne 0) { throw "Exit-Code $($p.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots-windows
           path: shots/
@@ -118,8 +118,8 @@ jobs:
     if: always() && (needs.apple.result == 'success' || needs.windows.result == 'success')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dl
       - name: Bilder nach docs/screenshots übernehmen
