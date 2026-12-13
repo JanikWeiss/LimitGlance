@@ -12,6 +12,10 @@ struct LimitGlanceiOSApp: App {
         BackgroundRefresh.register()
         if let scenario = DemoMode.scenario {
             UsageStore.shared.enterDemo(scenario)
+            if DemoMode.useDemoColors {
+                Palette.colors = ColorSettings(session: "#3B82F6", weekly: "#EC4899",
+                                               warning: ColorSettings.defaultWarning, critical: ColorSettings.defaultCritical)
+            }
         }
     }
 

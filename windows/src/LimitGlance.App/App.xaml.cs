@@ -50,8 +50,9 @@ public partial class App : Application
             return;
         }
 
-        Theme.Apply();
         var settings = Storage.LoadSettings();
+        Theme.ApplyColors(settings.Colors);
+        Theme.Apply();
         _service = new UsageService(settings);
         _flyout = new FlyoutWindow(_service);
         _flyout.SignInRequested += ShowLogin;

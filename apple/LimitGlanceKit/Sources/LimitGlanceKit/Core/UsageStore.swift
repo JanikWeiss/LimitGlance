@@ -19,6 +19,7 @@ public final class UsageStore: ObservableObject {
         didSet {
             if !isDemo { SharedStore.saveSettings(settings) }
             applySettings()
+            if oldValue.colors != settings.colors, !isDemo { reloadWidgets() }
         }
     }
     /// Wird alle 30 Sekunden erhöht, damit z. B. das Menüleisten-Symbol neu gezeichnet wird.
@@ -50,6 +51,7 @@ public final class UsageStore: ObservableObject {
         planner.notifySession = settings.notifySession
         planner.notifyWeekly = settings.notifyWeekly
         planner.notifyReset = settings.notifyReset
+        Palette.colors = settings.colors ?? ColorSettings()
     }
 
     // MARK: - Demo (für Screenshots, speichert nichts)

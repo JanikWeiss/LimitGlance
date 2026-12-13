@@ -14,6 +14,7 @@ struct SettingsView: View {
                 Section {
                     Text(L10n.t("settings.widgetHint")).font(.callout)
                 }
+                ColorSettingsSection(store: store)
                 Section(L10n.t("settings.notifications")) {
                     Toggle(L10n.t("settings.notify.session"), isOn: $store.settings.notifySession)
                     Toggle(L10n.t("settings.notify.weekly"), isOn: $store.settings.notifyWeekly)

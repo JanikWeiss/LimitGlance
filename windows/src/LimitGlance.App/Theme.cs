@@ -7,12 +7,13 @@ namespace LimitGlance.App;
 /// <summary>Farben für helles und dunkles Windows-Design. Dieselben Akzentfarben wie auf dem Mac und iPhone.</summary>
 public static class Theme
 {
-    public static readonly Color Session = Color.FromRgb(0x2B, 0xB0, 0xA6);
-    public static readonly Color Weekly = Color.FromRgb(0x6E, 0x6A, 0xF0);
+    // Diese vier lassen sich in den Einstellungen ändern (ApplyColors).
+    public static Color Session { get; private set; } = Color.FromRgb(0x2B, 0xB0, 0xA6);
+    public static Color Weekly { get; private set; } = Color.FromRgb(0x6E, 0x6A, 0xF0);
+    public static Color Warning { get; private set; } = Color.FromRgb(0xF5, 0xA5, 0x24);
+    public static Color Critical { get; private set; } = Color.FromRgb(0xEF, 0x44, 0x44);
     public static readonly Color Model = Color.FromRgb(0x9B, 0x8C, 0xF5);
     public static readonly Color Extra = Color.FromRgb(0xE5, 0x8F, 0xB0);
-    public static readonly Color Warning = Color.FromRgb(0xF5, 0xA5, 0x24);
-    public static readonly Color Critical = Color.FromRgb(0xEF, 0x44, 0x44);
 
     public static bool IsDark { get; private set; }
 
@@ -28,6 +29,26 @@ public static class Theme
         Core.Severity.Warning => Warning,
         _ => normal,
     };
+
+    /// <summary>Eigene Farben übernehmen (null = Standard) und die Pinsel der Oberfläche auffrischen.</summary>
+    public static void ApplyColors(Core.ColorSettings? c)
+    {
+        c ??= new Core.ColorSettings();
+        static Color From(string hex, string fallback)
+        {
+            var (r, g, b) = Core.ColorSettings.RgbOr(hex, fallback);
+            return Color.FromRgb(r, g, b);
+        }
+        Session = From(c.Session, Core.ColorSettings.DefaultSession);
+        Weekly = From(c.Weekly, Core.ColorSettings.DefaultWeekly);
+        Warning = From(c.Warning, Core.ColorSettings.DefaultWarning);
+        Critical = From(c.Critical, Core.ColorSettings.DefaultCritical);
+        if (Application.Current is { } app)
+        {
+            app.Resources["AccentBrush"] = Freeze(new SolidColorBrush(Session));
+            app.Resources["WarningBrush"] = Freeze(new SolidColorBrush(Warning));
+        }
+    }
 
     /// <param name="forceDark">Nur für Screenshots: helles oder dunkles Design erzwingen.</param>
     public static void Apply(bool? forceDark = null)
@@ -59,6 +80,7 @@ public static class Theme
             Set("BannerBrush", "#FFF4E5");
         }
         r["AccentBrush"] = Freeze(new SolidColorBrush(Session));
+        r["WarningBrush"] = Freeze(new SolidColorBrush(Warning));
     }
 
     private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }

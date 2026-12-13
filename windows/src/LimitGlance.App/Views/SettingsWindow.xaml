@@ -46,6 +46,15 @@
             </StackPanel>
         </Border>
 
+        <TextBlock x:Name="ColorsHeader" Style="{StaticResource Section}" />
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel x:Name="ColorsPanel" />
+                <TextBlock x:Name="ColorsFooter" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" Margin="0,6,0,4" />
+                <Button x:Name="ColorsResetButton" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="ColorsReset_Click" Margin="-6,0,0,0" />
+            </StackPanel>
+        </Border>
+
         <TextBlock x:Name="NotifyHeader" Style="{StaticResource Section}" />
         <Border Style="{StaticResource Card}">
             <StackPanel>

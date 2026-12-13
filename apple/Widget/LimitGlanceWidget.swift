@@ -39,6 +39,7 @@ struct UsageProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (UsageEntry) -> Void) {
+        Palette.loadFromSettings()
         if context.isPreview {
             completion(placeholder(in: context))
             return
@@ -48,6 +49,7 @@ struct UsageProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<UsageEntry>) -> Void) {
+        Palette.loadFromSettings()
         Task {
             let result = await BackgroundFetcher.fetch(maxAge: 60)
             let now = Date()

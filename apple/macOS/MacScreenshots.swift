@@ -40,6 +40,16 @@ enum MacScreenshots {
                 appearance: scheme.appearance)
             write(settings, dir.appendingPathComponent("mac-settings-\(scheme.rawValue).png"))
 
+            // 3b. Beispiel mit eigenen Farben (blau/pink)
+            Palette.colors = ColorSettings(session: "#3B82F6", weekly: "#EC4899",
+                                           warning: ColorSettings.defaultWarning, critical: ColorSettings.defaultCritical)
+            let custom = await render(
+                PopoverView(store: store).background(Color(nsColor: .windowBackgroundColor)),
+                appearance: scheme.appearance)
+            write(composeScene(popover: custom, scenario: .normal, scheme: scheme),
+                  dir.appendingPathComponent("mac-scene-customColors-\(scheme.rawValue).png"))
+            Palette.colors = ColorSettings()
+
             // 4. Alle drei Symbol-Stile in der Menüleiste
             write(menuBarStyles(scheme: scheme), dir.appendingPathComponent("mac-menubar-styles-\(scheme.rawValue).png"))
         }

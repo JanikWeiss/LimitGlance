@@ -12,6 +12,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var notifyWeekly = true
     public var notifyReset = true
     public var sentNotificationKeys: [String] = []
+    /// Eigene Farben. nil = Standardfarben (ältere Einstellungsdateien haben das Feld nicht).
+    public var colors: ColorSettings?
 
     public init() {}
 }
