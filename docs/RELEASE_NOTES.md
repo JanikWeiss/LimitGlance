@@ -1,5 +1,10 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.1
+
+- **Windows:** Absturz kurz nach dem Start behoben (das Taskleisten-Symbol hatte ein Bildformat, das Windows-seitig nicht verarbeitet wurde). Betraf alle, die 0.2.0 auf Windows gestartet haben.
+- **Windows:** Unerwartete Fehler beenden die App nicht mehr wortlos, sondern zeigen eine Meldung. Details landen in `%LOCALAPPDATA%\LimitGlance\limitglance.log` (ohne Anmeldedaten).
+
 ### Neu in 0.2.0
 
 - **Windows:** Rechts unten in der Taskleiste stehen jetzt zwei Zahlen, links das 5-Stunden-Fenster und rechts die Woche in Prozent. Die alten Stile (Balken, eine Zahl) gibt es weiter in den Einstellungen.
