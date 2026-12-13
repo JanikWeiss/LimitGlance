@@ -49,8 +49,10 @@ Beim ersten Start öffnet sich automatisch ein Fenster mit der Anmeldeseite von 
 
 Neue Versionen gibt es unter [Releases](https://github.com/JanikWeiss/LimitGlance/releases). Einfach die neue App in den Programme-Ordner ziehen und „Ersetzen“ wählen. Die Anmeldung bleibt erhalten.
 
+Die Anmeldung liegt verschlüsselt im Schlüsselbund. Weil die App nicht von Apple beglaubigt ist, fragt macOS nach einem Update evtl. einmal: *„LimitGlance möchte auf den Schlüsselbund zugreifen“*. Dann dein Mac-Passwort eingeben und **Immer erlauben** klicken.
+
 ## Deinstallieren
 
 1. In der Übersicht unten rechts auf das Ein/Aus-Symbol klicken (Beenden).
 2. LimitGlance aus „Programme“ in den Papierkorb ziehen.
-3. Optional die gespeicherten Daten löschen: Finder → Menü **Gehe zu** → **Gehe zum Ordner …** → `~/Library/Application Support/LimitGlance` → Ordner löschen.
+3. Optional die gespeicherten Daten löschen: Finder → Menü **Gehe zu** → **Gehe zum Ordner …** → `~/Library/Application Support/LimitGlance` → Ordner löschen. Die Anmeldung im Schlüsselbund entfernst du vorher in der App über **Einstellungen → Abmelden** (oder in der App *Schlüsselbundverwaltung*, Eintrag „LimitGlance“).

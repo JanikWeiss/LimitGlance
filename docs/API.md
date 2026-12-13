@@ -11,8 +11,10 @@ Gespeichert wird ausschließlich lokal:
 | Plattform | Ort | Schutz |
 |---|---|---|
 | Windows | `%LOCALAPPDATA%\LimitGlance\credentials.bin` | mit DPAPI verschlüsselt (nur dein Windows-Konto kann es lesen) |
-| Mac | `~/Library/Application Support/LimitGlance/credentials.json` | Dateirechte 600 (nur dein Benutzer) |
-| iPhone | App-Group-Container (App + Widget) | iOS-Datenschutz „bis zum ersten Entsperren“ |
+| Mac | Schlüsselbund „Anmeldung“, Eintrag `LimitGlance` / `claude.ai` | vom macOS-Schlüsselbund verschlüsselt |
+| iPhone | Schlüsselbund mit gemeinsamer Zugriffsgruppe (App + Widget, = App-Group-ID) | verschlüsselt, „nach dem ersten Entsperren“, nur dieses Gerät (kein iCloud-Sync, nicht in Backups übertragbar) |
+
+Ältere Versionen (bis 0.1.0) speicherten auf Mac und iPhone eine Datei `credentials.json`. Sie wird beim ersten Start automatisch in den Schlüsselbund übernommen und gelöscht. Einstellungen und der letzte Stand (ohne Anmeldedaten) liegen weiter als Datei vor, damit das Widget sie lesen kann.
 
 Die Apps senden Daten ausschließlich an `claude.ai`. Keine Analyse, kein Tracking, keine eigenen Server.
 

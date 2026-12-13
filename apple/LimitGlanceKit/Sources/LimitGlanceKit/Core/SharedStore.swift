@@ -55,8 +55,21 @@ public enum SharedStore {
     // MARK: Anmeldedaten
 
     public static func loadCredentials() -> Credentials? {
-        guard let data = try? Data(contentsOf: credentialsURL) else { return nil }
-        return try? decoder.decode(Credentials.self, from: data)
+        if let data = KeychainStore.read(), let creds = try? decoder.decode(Credentials.self, from: data) {
+            return creds
+        }
+        return migrateLegacyFile()
+    }
+
+    /// Version 0.1.0 hat die Anmeldedaten in einer Datei gespeichert. Einmalig in die Keychain übernehmen
+    /// und die Datei löschen.
+    private static func migrateLegacyFile() -> Credentials? {
+        guard let data = try? Data(contentsOf: credentialsURL),
+              let creds = try? decoder.decode(Credentials.self, from: data) else { return nil }
+        if KeychainStore.write(data) {
+            try? FileManager.default.removeItem(at: credentialsURL)
+        }
+        return creds
     }
 
     /// Ist (noch) mit dieser Sitzung angemeldet? Verhindert, dass ein laufender Abruf im Widget
@@ -67,12 +80,18 @@ public enum SharedStore {
 
     public static func saveCredentials(_ creds: Credentials?) {
         guard let creds else {
+            KeychainStore.delete()
             try? FileManager.default.removeItem(at: credentialsURL)
             try? FileManager.default.removeItem(at: snapshotURL)
             return
         }
         guard let data = try? encoder.encode(creds) else { return }
-        write(data, to: credentialsURL, secret: true)
+        if KeychainStore.write(data) {
+            try? FileManager.default.removeItem(at: credentialsURL)
+        } else {
+            // Notfall (z. B. Signatur ohne Zugriff auf die Keychain): wie bisher als geschützte Datei.
+            write(data, to: credentialsURL, secret: true)
+        }
     }
 
     // MARK: Letzter Stand

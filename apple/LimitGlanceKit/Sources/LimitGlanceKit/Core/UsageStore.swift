@@ -17,7 +17,7 @@ public final class UsageStore: ObservableObject {
     @Published public private(set) var credentials: Credentials?
     @Published public var settings: AppSettings {
         didSet {
-            SharedStore.saveSettings(settings)
+            if !isDemo { SharedStore.saveSettings(settings) }
             applySettings()
         }
     }
@@ -52,9 +52,26 @@ public final class UsageStore: ObservableObject {
         planner.notifyReset = settings.notifyReset
     }
 
+    // MARK: - Demo (für Screenshots, speichert nichts)
+
+    /// True, solange Beispieldaten angezeigt werden. Dann wird nichts abgerufen und nichts gespeichert.
+    @Published public private(set) var isDemo = false
+
+    public func enterDemo(_ scenario: DemoScenario) {
+        isDemo = true
+        stop()
+        let snap = scenario.snapshot(now: Date())
+        credentials = scenario.signedIn
+            ? Credentials(sessionKey: "demo", organizationId: "demo", organizationName: snap?.organizationName)
+            : nil
+        snapshot = snap
+        lastError = scenario.error
+    }
+
     // MARK: - Schleife
 
     public func start() {
+        guard !isDemo else { return }
         loopTask?.cancel()
         loopTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -85,7 +102,7 @@ public final class UsageStore: ObservableObject {
     }
 
     public func refresh() async {
-        guard !isRefreshing, var creds = credentials, creds.isValid else { return }
+        guard !isDemo, !isRefreshing, var creds = credentials, creds.isValid else { return }
         let startKey = creds.sessionKey
         isRefreshing = true
         defer { isRefreshing = false }
@@ -145,13 +162,13 @@ public final class UsageStore: ObservableObject {
     }
 
     public func organizations() async -> [Organization] {
-        guard var creds = credentials else { return [] }
+        guard !isDemo, var creds = credentials else { return [] }
         let orgs = (try? await client.organizations(&creds)) ?? []
         return orgs
     }
 
     public func switchOrganization(_ org: Organization) async {
-        guard var creds = credentials else { return }
+        guard !isDemo, var creds = credentials else { return }
         creds.organizationId = org.uuid
         creds.organizationName = org.name
         credentials = creds

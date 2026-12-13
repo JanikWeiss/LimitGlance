@@ -1,0 +1,133 @@
+# Erzeugt Vorschaubilder aller drei Apps mit Beispieldaten (Demo-Modus, keine echten Konten, kein Netzwerk).
+# Start: per Hand unter Actions → Screenshots → Run workflow, oder mit "[screenshots]" in der Commit-Nachricht.
+# Ergebnis: Artefakt "screenshots" und ein Commit nach docs/screenshots/ auf demselben Branch.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apple:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode wählen und Projekt erzeugen
+        run: |
+          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd apple && xcodegen generate
+
+      - name: Mac-App bauen und Bilder zeichnen
+        run: |
+          cd apple
+          xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlanceMac -configuration Debug \
+            -destination 'generic/platform=macOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          APP="build/Build/Products/Debug/LimitGlance.app"
+          codesign --force --deep --sign - "$APP"
+          mkdir -p "$GITHUB_WORKSPACE/shots"
+          "$APP/Contents/MacOS/LimitGlance" --render-screenshots "$GITHUB_WORKSPACE/shots" -AppleLanguages "(de)" -AppleLocale de_DE &
+          PID=$!
+          for i in $(seq 1 120); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true
+          ls -la "$GITHUB_WORKSPACE/shots"
+
+      - name: iPhone-App bauen (Simulator)
+        run: |
+          cd apple
+          xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlance -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build-ios CODE_SIGNING_ALLOWED=NO -quiet build
+
+      - name: Simulator starten und Bilder aufnehmen
+        run: |
+          set -x
+          APP="$(ls -d apple/build-ios/Build/Products/Debug-iphonesimulator/LimitGlance.app)"
+          BID="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")"
+          # neuestes "iPhone … Pro" (sonst irgendein iPhone)
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(rt,x) for rt,l in d.items() if "iOS" in rt for x in l if x["name"].startswith("iPhone")]
+          c.sort(key=lambda t:(t[0], "Pro" in t[1]["name"] and "Max" not in t[1]["name"], t[1]["name"]))
+          print(c[-1][1]["udid"])')"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$UDID" "$APP"
+          OUT="$GITHUB_WORKSPACE/shots"
+          for MODE in light dark; do
+            xcrun simctl ui "$UDID" appearance "$MODE"
+            for S in normal critical usageBased dashboardDisabled staleError; do
+              EXTRA=""
+              if [ "$MODE" = light ]; then EXTRA="-renderWidgets"; fi
+              xcrun simctl launch --terminate-running-process "$UDID" "$BID" -AppleLanguages "(de)" -AppleLocale de_DE -demo "$S" $EXTRA
+              sleep 7
+              xcrun simctl io "$UDID" screenshot "$OUT/iphone-app-$S-$MODE.png"
+            done
+            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -AppleLanguages "(de)" -AppleLocale de_DE -demo normal -demoSettings
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "$OUT/iphone-settings-$MODE.png"
+          done
+          DATA="$(xcrun simctl get_app_container "$UDID" "$BID" data)"
+          cp "$DATA/Documents/screenshots/"*.png "$OUT/" || echo "Keine Widget-Bilder gefunden"
+          ls -la "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-apple
+          path: shots/
+
+  windows:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: App bauen und Bilder zeichnen
+        shell: pwsh
+        run: |
+          dotnet build windows/src/LimitGlance.App -c Release -r win-x64 -o out
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $p = Start-Process -FilePath "out/LimitGlance.exe" -ArgumentList "--render-screenshots", "$PWD\shots" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Zeitüberschreitung" }
+          Get-ChildItem shots
+          if ($p.ExitCode -ne 0) { throw "Exit-Code $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-windows
+          path: shots/
+
+  commit:
+    needs: [apple, windows]
+    if: always() && (needs.apple.result == 'success' || needs.windows.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Bilder nach docs/screenshots übernehmen
+        run: |
+          mkdir -p docs/screenshots
+          rm -f docs/screenshots/*.png
+          find dl -name '*.png' -exec cp {} docs/screenshots/ \;
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m "Vorschaubilder neu erzeugt [skip ci]"
+            git push
+          fi
