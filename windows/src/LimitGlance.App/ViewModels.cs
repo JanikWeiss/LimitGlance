@@ -58,6 +58,44 @@ public sealed class LimitRowViewModel : Observable
     }
 }
 
+/// <summary>Eine Zeile in der Karte "Verfügbare Resets".</summary>
+public sealed class ResetRowViewModel : Observable
+{
+    private string _title = "", _detail = "", _countText = "";
+    private Brush _accent = Brushes.Teal, _badge = Brushes.Transparent;
+    private double _iconOpacity = 1;
+
+    public string Title { get => _title; set => Set(ref _title, value); }
+    public string Detail { get => _detail; set => Set(ref _detail, value); }
+    public string CountText { get => _countText; set => Set(ref _countText, value); }
+    public Brush Accent { get => _accent; set => Set(ref _accent, value); }
+    public Brush Badge { get => _badge; set => Set(ref _badge, value); }
+    public double IconOpacity { get => _iconOpacity; set => Set(ref _iconOpacity, value); }
+
+    public void Update(ResetCredit r, DateTimeOffset now)
+    {
+        Title = TimeFormat.ResetTitle(r);
+        Detail = TimeFormat.ResetDetail(r, now);
+        CountText = $"×{r.Count}";
+        IconOpacity = r.UsableNow ? 1 : 0.55;
+        var color = r.Kind switch
+        {
+            ResetKind.Session or ResetKind.Full => Theme.Session,
+            ResetKind.Weekly => Theme.Weekly,
+            _ => Theme.Model,
+        };
+        if (Accent is not SolidColorBrush b || b.Color != color)
+        {
+            var accent = new SolidColorBrush(color);
+            accent.Freeze();
+            Accent = accent;
+            var badge = new SolidColorBrush(Color.FromArgb(0x30, color.R, color.G, color.B));
+            badge.Freeze();
+            Badge = badge;
+        }
+    }
+}
+
 /// <summary>Alles, was das Popup anzeigt. Wird jede Sekunde neu berechnet, damit die Countdowns laufen.</summary>
 public sealed class FlyoutViewModel : Observable
 {
@@ -68,6 +106,12 @@ public sealed class FlyoutViewModel : Observable
     public LimitRowViewModel Session { get; } = new();
     public LimitRowViewModel Weekly { get; } = new();
     public ObservableCollection<LimitRowViewModel> Models { get; } = new();
+    public ObservableCollection<ResetRowViewModel> Resets { get; } = new();
+    private bool _hasResets;
+    public bool HasResets { get => _hasResets; set => Set(ref _hasResets, value); }
+    public string ResetsTitle => T("resets.title");
+    public string RedeemText => T("resets.redeem");
+    public string RedeemTip => T("resets.redeem.help");
 
     public string Organization { get => _organization; set => Set(ref _organization, value); }
     public string UpdatedText { get => _updatedText; set => Set(ref _updatedText, value); }
@@ -116,6 +160,12 @@ public sealed class FlyoutViewModel : Observable
         for (var i = 0; i < models.Count; i++)
             Models[i].Update(models[i], models[i].Name ?? "", Theme.Model, now);
         HasModels = models.Count > 0;
+
+        var resets = snap?.Resets ?? Array.Empty<ResetCredit>();
+        while (Resets.Count > resets.Count) Resets.RemoveAt(Resets.Count - 1);
+        while (Resets.Count < resets.Count) Resets.Add(new ResetRowViewModel());
+        for (var i = 0; i < resets.Count; i++) Resets[i].Update(resets[i], now);
+        HasResets = SignedIn && resets.Count > 0;
 
         if (snap?.Extra is { Enabled: true } ex)
         {

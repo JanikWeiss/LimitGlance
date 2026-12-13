@@ -31,6 +31,20 @@ public class FormatTests : IDisposable
     }
 
     [Fact]
+    public void ResetCreditTexts()
+    {
+        var soon = new ResetCredit(ResetKind.Full, null, 2, new DateTimeOffset(2026, 12, 14, 10, 0, 0, TimeSpan.Zero), true);
+        var later = new ResetCredit(ResetKind.Model, "Fable", 2, new DateTimeOffset(2027, 3, 9, 7, 59, 0, TimeSpan.Zero), false);
+        var open = new ResetCredit(ResetKind.Model, null, 1, null, true);
+        Assert.Equal("Voller Reset", TimeFormat.ResetTitle(soon));
+        Assert.Equal("läuft ab Mo. 11:00", TimeFormat.ResetDetail(soon, Now, Berlin));
+        Assert.Equal("Fable-Reset", TimeFormat.ResetTitle(later));
+        Assert.Equal("läuft ab 09.03.2027 · gerade nicht einlösbar", TimeFormat.ResetDetail(later, Now, Berlin));
+        Assert.Equal("Modell-Reset", TimeFormat.ResetTitle(open));
+        Assert.Equal("ohne Ablaufdatum", TimeFormat.ResetDetail(open, Now, Berlin));
+    }
+
+    [Fact]
     public void ResetMomentToday() =>
         Assert.Equal("heute 19:20", TimeFormat.ResetMoment(new DateTimeOffset(2026, 12, 12, 18, 20, 0, TimeSpan.Zero), Now, Berlin));
 

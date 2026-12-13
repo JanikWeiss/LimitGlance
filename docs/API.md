@@ -23,7 +23,7 @@ Die Apps senden Daten ausschließlich an `claude.ai`. Keine Analyse, kein Tracki
 Alle Anfragen gehen mit den Cookies und browserüblichen Kopfzeilen an `https://claude.ai`:
 
 1. `GET /api/organizations` – Liste der Konten/Organisationen (`uuid`, `name`, `capabilities`).
-2. `GET /api/organizations/{uuid}/usage` – die eigentlichen Limits.
+2. `GET /api/organizations/{uuid}/usage?cedar_ember=1` – die eigentlichen Limits plus gutgeschriebene Resets. Lehnt claude.ai den Zusatzparameter ab (400/403/404), fragt die App einmal ohne ihn und merkt sich das für diese Organisation.
 3. `GET /api/organizations/{uuid}/overage_spend_limit` – Zusatznutzung, nur wenn die Antwort von (2) kein Feld `extra_usage` enthält.
 
 Gibt es mehrere Organisationen (z. B. privat + Team), nimmt die App die erste mit 5-Stunden-/Wochenlimits. In den Einstellungen kann man umschalten.
@@ -42,9 +42,18 @@ Gibt es mehrere Organisationen (z. B. privat + Team), nimmt die App die erste mi
     { "kind": "weekly_scoped", "percent": 21, "resets_at": "…", "scope": { "model": { "display_name": "Fable" } } }
   ],
   "extra_usage": { "is_enabled": true, "monthly_limit": 5000, "used_credits": 1240.0, "currency": "EUR" },
-  "member_dashboard_available": true
+  "member_dashboard_available": true,
+  "cedar_ember": {
+    "eligible": true,
+    "grants": [
+      { "id": "…", "resets_left": 1, "paused": false, "usable_now": true,
+        "clears": ["five_hour", "seven_day"], "starts_at": "…", "ends_at": "2026-12-15T22:00:00+00:00" }
+    ]
+  }
 }
 ```
+
+`cedar_ember` sind die Resets, die man auf claude.ai unter *Einstellungen → Nutzung* mit „Reset for free“ einlösen kann (5-Stunden-, Wochen-, Voll- oder Modell-Reset). Ohne `?cedar_ember=1` ist der Block `null`. Quelle der Feldnamen: [CodexBar docs/claude.md](https://github.com/steipete/CodexBar/blob/main/docs/claude.md) und eigene Testdaten; für Team/Enterprise noch nicht bestätigt.
 
 ## Regeln (gleich in Swift und C#)
 
@@ -57,7 +66,8 @@ Gibt es mehrere Organisationen (z. B. privat + Team), nimmt die App die erste mi
    - `noWindowLimits`: keine Zeitfenster, aber Zusatznutzung/Ausgaben → nutzungsbasierter Plan (neue Enterprise-Verträge)
    - `dashboardDisabled`: `member_dashboard_available = false` oder jede Organisation antwortet mit 403 → Admin muss das Nutzungs-Dashboard für Mitglieder freigeben (Team/Enterprise)
    - `noData`: sonst (z. B. Free)
-6. **Zeiten:** Sekundenbruchteile werden abgeschnitten. Nach `resets_at` zeigt die App 0 %, bis frische Daten kommen.
+6. **Resets:** nur wenn `cedar_ember.eligible = true`. Gezählt wird `resets_left` (ganze Zahl 1 bis 50) jeder Gutschrift, die nicht `paused` ist, schon begonnen hat (`starts_at`) und noch nicht abgelaufen ist (`ends_at`); ein unlesbares Datum zählt nicht. Art nach `clears`: `five_hour` + `seven_day` = voll, nur `seven_day` = Woche, ein anderes `seven_day_…` = Modell (Name, wenn es genau ein `weekly_scoped`-Modell gibt), nur `five_hour` = 5 Stunden. Gleiche Arten werden addiert, frühester Ablauf zählt, Sortierung nach Ablauf. Mehr als 50 insgesamt oder mehr als 200 Gutschriften: nichts anzeigen. Die Apps lösen nie selbst ein, sie öffnen nur die Nutzungsseite. Resets erscheinen in der Übersicht, nicht im Widget.
+7. **Zeiten:** Sekundenbruchteile werden abgeschnitten. Nach `resets_at` zeigt die App 0 %, bis frische Daten kommen.
 
 Die Testdaten in [`fixtures/`](../fixtures) mit den erwarteten Ergebnissen in `expected.json` werden von beiden Test-Suites geprüft.
 

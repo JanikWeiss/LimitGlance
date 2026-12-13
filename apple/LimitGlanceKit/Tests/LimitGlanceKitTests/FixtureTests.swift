@@ -21,8 +21,8 @@ final class FixtureTests: XCTestCase {
 
     func testAllUsageFixtures() throws {
         let exp = try expected()
-        for name in ["pro_basic", "team_limits_array", "max_with_models", "enterprise_usage_based", "dashboard_disabled", "ultra_no_session"] {
-            let snap = try UsageParser.parseUsage(data(name), fetchedAt: Date())
+        for name in ["pro_basic", "team_limits_array", "max_with_models", "enterprise_usage_based", "dashboard_disabled", "ultra_no_session", "limit_resets"] {
+            let snap = try UsageParser.parseUsage(data(name), fetchedAt: IsoDate.parse("2026-12-12T16:00:00Z")!)
             let e = exp[name] as! [String: Any]
             XCTAssertEqual(statusName(snap.status), e["status"] as? String, name)
             assertLimit(e["session"], snap.session, name + ".session")
@@ -34,7 +34,35 @@ final class FixtureTests: XCTestCase {
                 assertLimit(m, actual, name + ".model")
             }
             assertExtra(e["extra"], snap.extra, name + ".extra")
+            let resets = e["resets"] as! [[String: Any]]
+            XCTAssertEqual(resets.count, snap.resets.count, name + ".resets")
+            for (r, a) in zip(resets, snap.resets) {
+                XCTAssertEqual(r["kind"] as? String, a.kind.rawValue, name)
+                XCTAssertEqual(r["model"] as? String, a.modelName, name)
+                XCTAssertEqual(r["count"] as? Int, a.count, name)
+                XCTAssertEqual(r["usableNow"] as? Bool, a.usableNow, name)
+                XCTAssertEqual(r["expiresAt"] as? String, a.expiresAt.map(IsoDate.format), name)
+            }
         }
+    }
+
+    func testIneligibleOrMalformedResetsAreEmpty() throws {
+        let now = IsoDate.parse("2026-12-12T16:00:00Z")!
+        for json in [
+            #"{"cedar_ember":{"eligible":false,"grants":[{"resets_left":2,"clears":["five_hour"]}]}}"#,
+            #"{"cedar_ember":{"eligible":true,"grants":"x"}}"#,
+            #"{"cedar_ember":null}"#,
+            #"{"cedar_ember":{"eligible":true,"grants":[{"resets_left":30,"clears":["five_hour"]},{"resets_left":30,"clears":["seven_day"]}]}}"#,
+            #"{"cedar_ember":{"eligible":true,"grants":[{"resets_left":1,"ends_at":"bald"}]}}"#,
+        ] {
+            XCTAssertTrue(try UsageParser.parseUsage(Data(json.utf8), fetchedAt: now).resets.isEmpty, json)
+        }
+    }
+
+    func testOldSnapshotWithoutResetsStillDecodes() throws {
+        let old = #"{"fetchedAt":0,"status":"limits","models":[]}"#
+        let snap = try JSONDecoder().decode(UsageSnapshot.self, from: Data(old.utf8))
+        XCTAssertTrue(snap.resets.isEmpty)
     }
 
     func testOverageEndpoint() throws {
@@ -110,6 +138,18 @@ final class FormatAndPolicyTests: XCTestCase {
         XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-12T18:20:00Z")!, now: now, timeZone: berlin), "heute 19:20")
         XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-13T08:00:00Z")!, now: now, timeZone: berlin), "morgen 09:00")
         XCTAssertEqual(TimeFormat.resetMoment(IsoDate.parse("2026-12-15T09:00:00Z")!, now: now, timeZone: berlin), "Di. 10:00")
+    }
+
+    func testResetCreditTexts() {
+        let soon = ResetCredit(kind: .full, count: 2, expiresAt: IsoDate.parse("2026-12-14T10:00:00Z"), usableNow: true)
+        let later = ResetCredit(kind: .model, modelName: "Fable", count: 2, expiresAt: IsoDate.parse("2027-03-09T07:59:00Z"), usableNow: false)
+        let open = ResetCredit(kind: .model, count: 1, expiresAt: nil, usableNow: true)
+        XCTAssertEqual(TimeFormat.resetTitle(soon), "Voller Reset")
+        XCTAssertEqual(TimeFormat.resetDetail(soon, now: now, timeZone: berlin), "läuft ab Mo. 11:00")
+        XCTAssertEqual(TimeFormat.resetTitle(later), "Fable-Reset")
+        XCTAssertEqual(TimeFormat.resetDetail(later, now: now, timeZone: berlin), "läuft ab 09.03.2027 · gerade nicht einlösbar")
+        XCTAssertEqual(TimeFormat.resetTitle(open), "Modell-Reset")
+        XCTAssertEqual(TimeFormat.resetDetail(open, now: now, timeZone: berlin), "ohne Ablaufdatum")
     }
 
     func testMoney() {

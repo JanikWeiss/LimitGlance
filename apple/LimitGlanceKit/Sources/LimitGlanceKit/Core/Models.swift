@@ -49,6 +49,39 @@ public struct UsageLimit: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// Ein gutgeschriebener Reset, den man auf claude.ai unter Einstellungen → Nutzung einlösen kann
+/// ("Reset for free"). Mehrere gleicher Art werden zusammengefasst.
+public struct ResetCredit: Codable, Hashable, Sendable {
+    public enum Kind: String, Codable, Sendable {
+        /// setzt nur das 5-Stunden-Fenster zurück
+        case session
+        /// setzt nur das Wochenlimit zurück
+        case weekly
+        /// setzt 5 Stunden und Woche zurück
+        case full
+        /// 5 Stunden plus die Wochennutzung eines Modells (z. B. Fable)
+        case model
+        /// unbekannte Art
+        case other
+    }
+
+    public var kind: Kind
+    public var modelName: String?
+    public var count: Int
+    /// Ablauf des am frühesten ablaufenden Resets dieser Art
+    public var expiresAt: Date?
+    /// claude.ai erlaubt das Einlösen gerade (manche nur, wenn ein Limit erreicht ist)
+    public var usableNow: Bool
+
+    public init(kind: Kind, modelName: String? = nil, count: Int, expiresAt: Date?, usableNow: Bool) {
+        self.kind = kind
+        self.modelName = modelName
+        self.count = count
+        self.expiresAt = expiresAt
+        self.usableNow = usableNow
+    }
+}
+
 /// Zusatznutzung bzw. Ausgabenlimit. Beträge in der kleinsten Währungseinheit (Cent).
 public struct ExtraUsage: Codable, Hashable, Sendable {
     public var enabled: Bool
@@ -106,9 +139,19 @@ public struct UsageSnapshot: Codable, Hashable, Sendable {
     public var extra: ExtraUsage?
     public var organizationId: String?
     public var organizationName: String?
+    /// Optional gespeichert, damit ältere gespeicherte Stände weiter lesbar sind. Lesen über `resets`.
+    public var resetCredits: [ResetCredit]?
+
+    /// Verfügbare Resets (leer, wenn keine oder unbekannt).
+    public var resets: [ResetCredit] {
+        get { resetCredits ?? [] }
+        set { resetCredits = newValue }
+    }
 
     public init(fetchedAt: Date, status: PlanStatus, session: UsageLimit?, weekly: UsageLimit?,
-                models: [UsageLimit], extra: ExtraUsage?, organizationId: String? = nil, organizationName: String? = nil) {
+                models: [UsageLimit], extra: ExtraUsage?, organizationId: String? = nil, organizationName: String? = nil,
+                resets: [ResetCredit] = []) {
+        self.resetCredits = resets
         self.fetchedAt = fetchedAt
         self.status = status
         self.session = session

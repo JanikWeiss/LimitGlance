@@ -41,6 +41,39 @@ public static class TimeFormat
         return $"{weekday} {time}";
     }
 
+    /// <summary>Innerhalb einer Woche wie <see cref="ResetMoment"/> ("Mo. 09:00"), sonst als Datum ("09.03.2027").</summary>
+    public static string ExpiryMoment(DateTimeOffset date, DateTimeOffset now, TimeZoneInfo? zone = null)
+    {
+        zone ??= TimeZoneInfo.Local;
+        var d = TimeZoneInfo.ConvertTime(date, zone);
+        var n = TimeZoneInfo.ConvertTime(now, zone);
+        if ((d.Date - n.Date).Days < 7) return ResetMoment(date, now, zone);
+        return Strings.IsGerman
+            ? d.ToString("dd.MM.yyyy", Strings.Culture)
+            : d.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>"Voller Reset", "Fable-Reset", …</summary>
+    public static string ResetTitle(ResetCredit r) => r.Kind switch
+    {
+        ResetKind.Session => Strings.T("resets.kind.session"),
+        ResetKind.Weekly => Strings.T("resets.kind.weekly"),
+        ResetKind.Full => Strings.T("resets.kind.full"),
+        ResetKind.Model => r.ModelName is { } m ? Strings.T("resets.kind.model", m) : Strings.T("resets.kind.modelGeneric"),
+        _ => Strings.T("resets.kind.other"),
+    };
+
+    /// <summary>"läuft ab Mo. 09:00 · gerade nicht einlösbar"</summary>
+    public static string ResetDetail(ResetCredit r, DateTimeOffset now, TimeZoneInfo? zone = null)
+    {
+        var parts = new List<string>
+        {
+            r.ExpiresAt is { } e ? Strings.T("resets.expires", ExpiryMoment(e, now, zone)) : Strings.T("resets.noExpiry"),
+        };
+        if (!r.UsableNow) parts.Add(Strings.T("resets.notNow"));
+        return string.Join(" · ", parts);
+    }
+
     /// <summary>Komplette Reset-Zeile, z. B. "Reset in 2 Std. 14 Min. · heute 18:20".</summary>
     public static string ResetLine(UsageLimit limit, DateTimeOffset now, TimeZoneInfo? zone = null)
     {

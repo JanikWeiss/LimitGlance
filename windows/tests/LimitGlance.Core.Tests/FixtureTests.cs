@@ -10,7 +10,7 @@ public class FixtureTests
     private static readonly DateTimeOffset Now = new(2026, 12, 12, 16, 0, 0, TimeSpan.Zero);
 
     public static IEnumerable<object[]> UsageFixtures() =>
-        new[] { "pro_basic", "team_limits_array", "max_with_models", "enterprise_usage_based", "dashboard_disabled", "ultra_no_session" }
+        new[] { "pro_basic", "team_limits_array", "max_with_models", "enterprise_usage_based", "dashboard_disabled", "ultra_no_session", "limit_resets" }
             .Select(n => new object[] { n });
 
     [Theory]
@@ -34,7 +34,30 @@ public class FixtureTests
             AssertLimit(models[i], snap.Models[i]);
         }
         AssertExtra(exp.GetProperty("extra"), snap.Extra);
+
+        var resets = exp.GetProperty("resets").EnumerateArray().ToList();
+        Assert.Equal(resets.Count, snap.Resets.Count);
+        for (var i = 0; i < resets.Count; i++)
+        {
+            var r = resets[i];
+            var a = snap.Resets[i];
+            Assert.Equal(r.GetProperty("kind").GetString(), a.Kind.ToString().ToLowerInvariant());
+            Assert.Equal(r.GetProperty("model").ValueKind == JsonValueKind.Null ? null : r.GetProperty("model").GetString(), a.ModelName);
+            Assert.Equal(r.GetProperty("count").GetInt32(), a.Count);
+            Assert.Equal(r.GetProperty("usableNow").GetBoolean(), a.UsableNow);
+            var exAt = r.GetProperty("expiresAt");
+            Assert.Equal(exAt.ValueKind == JsonValueKind.Null ? null : exAt.GetString(), a.ExpiresAt is { } d ? IsoDate.Format(d) : null);
+        }
     }
+
+    [Theory]
+    [InlineData("""{"cedar_ember":{"eligible":false,"grants":[{"resets_left":2,"clears":["five_hour"]}]}}""")]
+    [InlineData("""{"cedar_ember":{"eligible":true,"grants":"x"}}""")]
+    [InlineData("""{"cedar_ember":null}""")]
+    [InlineData("""{"cedar_ember":{"eligible":true,"grants":[{"resets_left":30,"clears":["five_hour"]},{"resets_left":30,"clears":["seven_day"]}]}}""")]
+    [InlineData("""{"cedar_ember":{"eligible":true,"grants":[{"resets_left":1,"ends_at":"bald"}]}}""")]
+    public void IneligibleOrMalformedResetsAreEmpty(string json) =>
+        Assert.Empty(UsageParser.ParseUsage(json, Now).Resets);
 
     [Fact]
     public void ParsesOverageEndpoint()

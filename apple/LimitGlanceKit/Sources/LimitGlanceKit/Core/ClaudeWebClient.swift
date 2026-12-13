@@ -12,6 +12,12 @@ public final class ClaudeWebClient: @unchecked Sendable {
 
     private let session: URLSession
     public var browserFallback: BrowserFetcher?
+    /// Organisationen, bei denen claude.ai die Abfrage der Resets (?cedar_ember=1) ablehnt.
+    private var resetsQueryRejected = Set<String>()
+    private let lock = NSLock()
+
+    /// Zusatzparameter, mit dem claude.ai die gutgeschriebenen Resets mitliefert (Block "cedar_ember").
+    public static let resetsQuery = "cedar_ember=1"
 
     public init(session: URLSession? = nil, browserFallback: BrowserFetcher? = nil) {
         if let session {
@@ -43,7 +49,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
 
     public func usage(orgId: String, _ creds: inout Credentials) async throws -> UsageSnapshot {
         guard UsageParser.isSafeId(orgId) else { throw UsageError.server(404) }
-        let data = try await get("/api/organizations/\(orgId)/usage", &creds)
+        let data = try await usageData(orgId: orgId, &creds)
         var snap: UsageSnapshot
         do { snap = try UsageParser.parseUsage(data, fetchedAt: Date()) } catch { throw UsageError.decoding }
 
@@ -56,6 +62,21 @@ public final class ClaudeWebClient: @unchecked Sendable {
         }
         snap.organizationId = orgId
         return snap
+    }
+
+    /// Fragt die Nutzung mit Resets ab. Lehnt claude.ai den Zusatzparameter ab (400/403/404),
+    /// einmal ohne ihn versuchen und sich das für diese Organisation merken.
+    private func usageData(orgId: String, _ creds: inout Credentials) async throws -> Data {
+        let path = "/api/organizations/\(orgId)/usage"
+        let rejected = lock.withLock { resetsQueryRejected.contains(orgId) }
+        if rejected { return try await get(path, &creds) }
+        do {
+            return try await get(path, &creds, query: Self.resetsQuery)
+        } catch UsageError.server(let code) where code == 400 || code == 403 || code == 404 {
+            let data = try await get(path, &creds)
+            _ = lock.withLock { resetsQueryRejected.insert(orgId) }
+            return data
+        }
     }
 
     /// Holt den aktuellen Stand. Ohne gewählte Organisation wird die passende gesucht und in `creds` gemerkt.
@@ -112,9 +133,13 @@ public final class ClaudeWebClient: @unchecked Sendable {
 
     // MARK: - HTTP
 
-    private func get(_ path: String, _ creds: inout Credentials, allowFallback: Bool = true) async throws -> Data {
+    private func get(_ path: String, _ creds: inout Credentials, query: String? = nil, allowFallback: Bool = true) async throws -> Data {
         guard creds.isValid else { throw UsageError.notSignedIn }
-        let url = Self.baseURL.appendingPathComponent(String(path.dropFirst()))
+        var url = Self.baseURL.appendingPathComponent(String(path.dropFirst()))
+        if let query, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            comps.percentEncodedQuery = query
+            url = comps.url ?? url
+        }
         var req = URLRequest(url: url)
         req.httpMethod = "GET"
         for (k, v) in Self.headers(for: creds) { req.setValue(v, forHTTPHeaderField: k) }

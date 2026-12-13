@@ -63,7 +63,83 @@ public static class UsageParser
         else if (dashboard == false) status = PlanStatus.DashboardDisabled;
         else status = PlanStatus.NoData;
 
-        return new UsageSnapshot(fetchedAt, status, session, weekly, models, extra);
+        return new UsageSnapshot(fetchedAt, status, session, weekly, models, extra)
+        {
+            Resets = ParseResets(root, limits, fetchedAt),
+        };
+    }
+
+    /// <summary>
+    /// Gutgeschriebene Resets aus dem Block "cedar_ember" (nur mit ?cedar_ember=1 abgefragt).
+    /// Gezählt werden Gutschriften, die nicht pausiert, schon gestartet und noch nicht abgelaufen sind.
+    /// Gleiche Art wird zusammengefasst, sortiert nach Ablauf (ohne Ablauf zuletzt).
+    /// </summary>
+    internal static IReadOnlyList<ResetCredit> ParseResets(JsonElement root, List<JsonElement> limits, DateTimeOffset now)
+    {
+        if (!root.TryGetProperty("cedar_ember", out var block) || block.ValueKind != JsonValueKind.Object) return Array.Empty<ResetCredit>();
+        if (GetBool(block, "eligible") != true) return Array.Empty<ResetCredit>();
+        if (!block.TryGetProperty("grants", out var grants) || grants.ValueKind != JsonValueKind.Array || grants.GetArrayLength() > 200)
+            return Array.Empty<ResetCredit>();
+
+        // Modelle mit eigenem Wochenlimit (für den Namen eines Modell-Resets)
+        var scoped = new List<string>();
+        foreach (var e in limits)
+        {
+            if (GetString(e, "kind") != "weekly_scoped") continue;
+            if (e.TryGetProperty("scope", out var sc) && sc.ValueKind == JsonValueKind.Object
+                && sc.TryGetProperty("model", out var m) && m.ValueKind == JsonValueKind.Object
+                && GetString(m, "display_name") is { Length: > 0 } n && !scoped.Contains(n))
+                scoped.Add(n);
+        }
+
+        var groups = new List<ResetCredit>();
+        foreach (var g in grants.EnumerateArray())
+        {
+            if (g.ValueKind != JsonValueKind.Object) continue;
+            if (GetDouble(g, "resets_left") is not { } left || left < 1 || left > 50 || left != Math.Round(left)) continue;
+            if (GetBool(g, "paused") == true) continue;
+            if (g.TryGetProperty("starts_at", out var st) && st.ValueKind == JsonValueKind.String)
+            {
+                if (IsoDate.Parse(st.GetString()) is not { } start || start > now) continue;
+            }
+            DateTimeOffset? end = null;
+            if (g.TryGetProperty("ends_at", out var en) && en.ValueKind == JsonValueKind.String)
+            {
+                if (IsoDate.Parse(en.GetString()) is not { } e || e <= now) continue;
+                end = e;
+            }
+            var clears = g.TryGetProperty("clears", out var c) && c.ValueKind == JsonValueKind.Array
+                ? c.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).ToList()
+                : new List<string>();
+            var (kind, model) = ResetKindOf(clears, scoped);
+            var usable = GetBool(g, "usable_now") == true;
+            var i = groups.FindIndex(x => x.Kind == kind && x.ModelName == model);
+            if (i >= 0)
+            {
+                var old = groups[i];
+                groups[i] = old with
+                {
+                    Count = old.Count + (int)left,
+                    UsableNow = old.UsableNow || usable,
+                    ExpiresAt = end is { } e2 && (old.ExpiresAt is null || e2 < old.ExpiresAt) ? e2 : old.ExpiresAt,
+                };
+            }
+            else groups.Add(new ResetCredit(kind, model, (int)left, end, usable));
+        }
+        if (groups.Sum(x => x.Count) > 50) return Array.Empty<ResetCredit>();
+        return groups.OrderBy(x => x.ExpiresAt ?? DateTimeOffset.MaxValue).ToList();
+    }
+
+    private static (ResetKind, string?) ResetKindOf(List<string> clears, List<string> scopedModels)
+    {
+        var five = clears.Contains("five_hour");
+        var week = clears.Contains("seven_day");
+        if (five && week) return (ResetKind.Full, null);
+        if (week) return (ResetKind.Weekly, null);
+        if (clears.Any(x => x.StartsWith("seven_day_", StringComparison.Ordinal)))
+            return (ResetKind.Model, scopedModels.Count == 1 ? scopedModels[0] : null);
+        if (five) return (ResetKind.Session, null);
+        return (ResetKind.Other, null);
     }
 
     /// <summary>Liest ein Objekt mit Zusatznutzung (aus extra_usage oder /overage_spend_limit).</summary>

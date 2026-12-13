@@ -49,6 +49,38 @@ public class ClientTests
     }
 
     [Fact]
+    public async Task AsksForResetsAndFallsBackWhenTheQueryIsRejected()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations/o/usage"] = r => r.RequestUri!.Query.Contains("cedar_ember")
+            ? Json("""{"error":"bad request"}""", HttpStatusCode.BadRequest)
+            : Json(Fixture("pro_basic"));
+        var client = new ClaudeWebClient(h);
+        var creds = new Credentials { SessionKey = "x", OrganizationId = "o" };
+
+        var snap = await client.FetchSnapshotAsync(creds);
+        Assert.Equal(PlanStatus.Limits, snap.Status);
+        Assert.Equal(2, h.Requests.Count);
+        Assert.Equal("?cedar_ember=1", h.Requests[0].RequestUri!.Query);
+
+        // gemerkt: beim nächsten Mal gleich ohne Zusatzparameter
+        h.Requests.Clear();
+        await client.FetchSnapshotAsync(creds);
+        Assert.Single(h.Requests);
+        Assert.Equal("", h.Requests[0].RequestUri!.Query);
+    }
+
+    [Fact]
+    public async Task ReadsResetsFromUsage()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations/o/usage"] = _ => Json(Fixture("limit_resets"));
+        var client = new ClaudeWebClient(h);
+        var snap = await client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" });
+        Assert.Contains(snap.Resets, r => r.Kind == ResetKind.Session);
+    }
+
+    [Fact]
     public async Task UnauthorizedIsReported()
     {
         var h = new FakeHandler();
@@ -67,7 +99,7 @@ public class ClientTests
         var client = new ClaudeWebClient(h, browser);
         var snap = await client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" });
         Assert.Equal(42, snap.Session!.Percent);
-        Assert.Equal("https://claude.ai/api/organizations/o/usage", browser.LastUrl);
+        Assert.Equal("https://claude.ai/api/organizations/o/usage?cedar_ember=1", browser.LastUrl);
     }
 
     [Fact]

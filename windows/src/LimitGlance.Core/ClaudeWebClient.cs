@@ -15,6 +15,10 @@ public sealed class ClaudeWebClient
 
     private readonly HttpClient _http;
     private readonly IBrowserFetcher? _browser;
+    private readonly HashSet<string> _resetsQueryRejected = new();
+
+    /// <summary>Zusatzparameter, mit dem claude.ai die gutgeschriebenen Resets mitliefert (Block "cedar_ember").</summary>
+    public const string ResetsQuery = "cedar_ember=1";
 
     public ClaudeWebClient(HttpMessageHandler? handler = null, IBrowserFetcher? browserFallback = null)
     {
@@ -50,7 +54,7 @@ public sealed class ClaudeWebClient
     public async Task<UsageSnapshot> GetUsageAsync(string orgId, Credentials creds, CancellationToken ct = default)
     {
         if (!UsageParser.IsSafeId(orgId)) throw new UsageException(UsageErrorKind.Server, statusCode: 404);
-        var body = await GetAsync($"/api/organizations/{orgId}/usage", creds, ct).ConfigureAwait(false);
+        var body = await GetUsageBodyAsync(orgId, creds, ct).ConfigureAwait(false);
         ExtraUsage? overage = null;
         UsageSnapshot snap;
         try { snap = UsageParser.ParseUsage(body, DateTimeOffset.UtcNow); }
@@ -65,6 +69,28 @@ public sealed class ClaudeWebClient
                 snap = UsageParser.ParseUsage(body, snap.FetchedAt, overage);
         }
         return snap with { OrganizationId = orgId };
+    }
+
+    /// <summary>
+    /// Fragt die Nutzung mit Resets ab. Lehnt claude.ai den Zusatzparameter ab (400/403/404),
+    /// einmal ohne ihn versuchen und sich das für diese Organisation merken.
+    /// </summary>
+    private async Task<string> GetUsageBodyAsync(string orgId, Credentials creds, CancellationToken ct)
+    {
+        var path = $"/api/organizations/{orgId}/usage";
+        bool rejected;
+        lock (_resetsQueryRejected) rejected = _resetsQueryRejected.Contains(orgId);
+        if (rejected) return await GetAsync(path, creds, ct).ConfigureAwait(false);
+        try
+        {
+            return await GetAsync(path + "?" + ResetsQuery, creds, ct).ConfigureAwait(false);
+        }
+        catch (UsageException e) when (e.Kind == UsageErrorKind.Server && e.StatusCode is 400 or 403 or 404)
+        {
+            var body = await GetAsync(path, creds, ct).ConfigureAwait(false);
+            lock (_resetsQueryRejected) _resetsQueryRejected.Add(orgId);
+            return body;
+        }
     }
 
     private async Task<ExtraUsage?> TryGetOverageAsync(string orgId, Credentials creds, CancellationToken ct)

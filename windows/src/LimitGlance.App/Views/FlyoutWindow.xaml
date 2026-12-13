@@ -110,6 +110,47 @@
                 </StackPanel>
             </Border>
 
+            <!-- Verfügbare Resets (nur hier, nicht im Symbol) -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding HasResets, Converter={StaticResource Vis}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,4">
+                        <TextBlock Text="{Binding ResetsTitle}" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Right" Margin="0,-4,-6,-4"
+                                ToolTip="{Binding RedeemTip}" Click="OpenUsage_Click" Foreground="{DynamicResource AccentBrush}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding RedeemText}" FontWeight="SemiBold" />
+                                <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="4,2,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Resets}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="24" Height="24" CornerRadius="12" Background="{Binding Accent}" Opacity="{Binding IconOpacity}"
+                                            Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE777;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Background="{Binding Badge}" CornerRadius="10" Padding="8,2" VerticalAlignment="Center" Margin="6,0,0,0">
+                                        <TextBlock Text="{Binding CountText}" FontSize="13" FontWeight="SemiBold" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <!-- Hinweis zum Plan -->
             <Border Style="{StaticResource Card}" Visibility="{Binding HasStatus, Converter={StaticResource Vis}}">
                 <StackPanel>
