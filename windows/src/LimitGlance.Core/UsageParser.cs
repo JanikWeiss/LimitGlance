@@ -93,7 +93,7 @@ public static class UsageParser
         foreach (var o in doc.RootElement.EnumerateArray())
         {
             var uuid = GetString(o, "uuid");
-            if (string.IsNullOrEmpty(uuid)) continue;
+            if (!IsSafeId(uuid)) continue; // landet später im URL-Pfad
             var caps = o.TryGetProperty("capabilities", out var c) && c.ValueKind == JsonValueKind.Array
                 ? c.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).ToList()
                 : new List<string>();
@@ -101,6 +101,13 @@ public static class UsageParser
         }
         return result;
     }
+
+    /// <summary>
+    /// Organisations-IDs werden in die Adresse eingesetzt. Nur Buchstaben, Ziffern und Bindestriche
+    /// zulassen, damit eine manipulierte ID (z. B. mit "/", "?" oder "..") keine andere Adresse bilden kann.
+    /// </summary>
+    public static bool IsSafeId(string? id) =>
+        !string.IsNullOrEmpty(id) && id.Length <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
     private static UsageLimit? ReadWindow(JsonElement root, string field, LimitKind kind, string? name)
     {

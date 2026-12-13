@@ -48,6 +48,24 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(orgs.map(\.uuid), ["a", "b"])
     }
 
+    func testUnsafeOrganizationIdsAreIgnored() throws {
+        let json = #"[{"uuid":"0f1e2d3c-aaaa-bbbb-cccc-1234567890ab"},{"uuid":"../../logout"},{"uuid":"x?y=1"},{"uuid":"evil.example/"}]"#
+        let orgs = try UsageParser.parseOrganizations(Data(json.utf8))
+        XCTAssertEqual(orgs.map(\.uuid), ["0f1e2d3c-aaaa-bbbb-cccc-1234567890ab"])
+        XCTAssertFalse(UsageParser.isSafeId("ä"))
+        XCTAssertFalse(UsageParser.isSafeId(""))
+    }
+
+    func testOnlyClaudeCookiesAreTaken() {
+        func cookie(_ name: String, _ value: String, _ domain: String) -> HTTPCookie {
+            HTTPCookie(properties: [.name: name, .value: value, .domain: domain, .path: "/"])!
+        }
+        XCTAssertNil(Credentials.from(cookies: [cookie("sessionKey", "fremd", "evilclaude.ai")], userAgent: "UA"))
+        let creds = Credentials.from(cookies: [cookie("sessionKey", "fremd", "evilclaude.ai"),
+                                               cookie("sessionKey", "echt", ".claude.ai")], userAgent: "UA")
+        XCTAssertEqual(creds?.sessionKey, "echt")
+    }
+
     private func assertLimit(_ exp: Any?, _ actual: UsageLimit?, _ label: String) {
         guard let e = exp as? [String: Any] else {
             XCTAssertNil(actual, label)

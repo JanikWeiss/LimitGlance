@@ -123,4 +123,47 @@ public class ClientTests
             return Task.FromResult((200, body));
         }
     }
+
+    [Fact]
+    public void UnsafeOrganizationIdsAreIgnored()
+    {
+        var orgs = UsageParser.ParseOrganizations("""
+            [{"uuid":"0f1e2d3c-aaaa-bbbb-cccc-1234567890ab","name":"OK"},
+             {"uuid":"../../logout","name":"Pfad"},
+             {"uuid":"x?y=1","name":"Query"},
+             {"uuid":"evil.example/","name":"Host"}]
+            """);
+        Assert.Equal(new[] { "0f1e2d3c-aaaa-bbbb-cccc-1234567890ab" }, orgs.Select(o => o.Uuid));
+    }
+
+    [Fact]
+    public async Task UnsafeStoredOrganizationIdIsNotPutIntoUrl()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations"] = _ => Json("""[{"uuid":"team","name":"Firma"}]""");
+        h.Routes["/api/organizations/team/usage"] = _ => Json(Fixture("team_limits_array"));
+        var client = new ClaudeWebClient(h);
+        var creds = new Credentials { SessionKey = "x", OrganizationId = "../../evil" };
+
+        await client.FetchSnapshotAsync(creds);
+
+        Assert.Equal("team", creds.OrganizationId);
+        Assert.DoesNotContain(h.Requests, r => r.RequestUri!.AbsolutePath.Contains("evil"));
+    }
+
+    [Fact]
+    public async Task RedirectIsNotFollowedAndReportedAsError()
+    {
+        var h = new FakeHandler();
+        h.Routes["/api/organizations"] = _ =>
+        {
+            var r = new HttpResponseMessage(HttpStatusCode.Found);
+            r.Headers.Location = new Uri("https://example.com/steal");
+            return r;
+        };
+        var client = new ClaudeWebClient(h);
+        var e = await Assert.ThrowsAsync<UsageException>(() => client.FetchSnapshotAsync(new Credentials { SessionKey = "x" }));
+        Assert.Equal(302, e.StatusCode);
+        Assert.Single(h.Requests);
+    }
 }

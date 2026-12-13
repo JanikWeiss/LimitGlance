@@ -18,6 +18,8 @@ public final class WebLoginModel: NSObject, ObservableObject {
     public let webView: WKWebView
     private var timer: Timer?
     private var rejectedKey: String?
+    /// Nach einem Fehler, der keine neue Anmeldung braucht (Netz, Drosselung): nicht jede Sekunde neu prüfen.
+    private var retryNotBefore = Date.distantPast
     private let store: UsageStore
     private let onFinished: () -> Void
 
@@ -54,7 +56,8 @@ public final class WebLoginModel: NSObject, ObservableObject {
             Task { @MainActor in
                 guard let self,
                       let creds = Credentials.from(cookies: cookies, userAgent: Credentials.defaultUserAgent),
-                      creds.sessionKey != self.rejectedKey else { return }
+                      creds.sessionKey != self.rejectedKey,
+                      Date() >= self.retryNotBefore else { return }
                 await self.validate(creds)
             }
         }
@@ -71,7 +74,7 @@ public final class WebLoginModel: NSObject, ObservableObject {
             try? await Task.sleep(nanoseconds: 700_000_000)
             onFinished()
         } catch let e as UsageError {
-            if e.requiresSignIn { rejectedKey = creds.sessionKey }
+            if e.requiresSignIn { rejectedKey = creds.sessionKey } else { retryNotBefore = Date().addingTimeInterval(15) }
             state = .failed(e.message)
         } catch {
             state = .failed(error.localizedDescription)
