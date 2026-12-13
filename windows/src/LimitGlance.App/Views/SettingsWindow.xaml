@@ -38,6 +38,7 @@
                 <DockPanel Margin="0,8,0,4">
                     <TextBlock x:Name="TrayStyleLabel" VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <RadioButton x:Name="StyleTwoNumbers" GroupName="tray" Checked="Changed" />
                         <RadioButton x:Name="StyleBars" GroupName="tray" Checked="Changed" />
                         <RadioButton x:Name="StyleNumber" GroupName="tray" Checked="Changed" Margin="0" />
                     </StackPanel>
