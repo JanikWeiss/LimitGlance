@@ -25,6 +25,13 @@ public partial class FlyoutWindow : Window
         _ticker = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => _vm.Update(_service), Dispatcher);
         _service.Changed += OnServiceChanged;
         Deactivated += (_, _) => HideFlyout();
+        // Wie andere Windows-Popups: Esc schließt.
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Escape) return;
+            e.Handled = true;
+            HideFlyout();
+        };
         SourceInitialized += (_, _) => Native.StyleWindow(this);
         _vm.Update(_service);
     }
