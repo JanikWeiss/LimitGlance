@@ -61,9 +61,10 @@ public static class Screenshots
     /// Misst, wie schnell das Popup aufgeht und wie lange das Zeichnen der Taskleisten-Symbole dauert.
     /// Ergebnisse stehen in der Logdatei. Grobe Grenzen, damit ein deutlicher Rückschritt auffällt.
     /// </summary>
-    private static async Task PerformanceTestAsync(UsageService service)
+    private static async Task PerformanceTestAsync(UsageService service, string? liveShotDir = null)
     {
         service.EnterDemo(DemoScenario.Normal);
+        FlyoutWindow.ForceBackdrop = true; // auf dem Testrechner sind Transparenzeffekte oft aus
         var flyout = new FlyoutWindow(service);
         var times = new List<double>();
         for (var i = 0; i < 6; i++)
@@ -73,6 +74,16 @@ public static class Screenshots
             times.Add(flyout.LastOpenMs);
             flyout.HideFlyout();
             await Task.Delay(150);
+        }
+        // Ein echtes Bildschirmfoto des Popups, so wie es auf dem Desktop erscheint (mit Acrylic, wenn Windows es kann).
+        // Zeigt, ob der durchscheinende Hintergrund wirklich gezeichnet wird und nicht etwa schwarz bleibt.
+        if (liveShotDir is not null)
+        {
+            flyout.ShowFlyout();
+            await Task.Delay(800);
+            SaveScreen(flyout, Path.Combine(liveShotDir, "windows-live-flyout.png"));
+            Log.Info($"Popup-Hintergrund: {(flyout.HasBackdrop ? "Acrylic" : "einfarbig")} (Windows-Build {Environment.OSVersion.Version.Build})");
+            flyout.HideFlyout();
         }
         flyout.Close();
         var warm = times.Skip(1).ToList();
@@ -102,7 +113,10 @@ public static class Screenshots
         var service = new UsageService(new AppSettings());
         await TraySmokeTestAsync(service);
         await TransportSmokeTestAsync();
-        await PerformanceTestAsync(service);
+        await PerformanceTestAsync(service, dir);
+        // Die gezeichneten Bilder haben keinen Desktop dahinter: dort den normalen, einfarbigen Hintergrund verwenden.
+        FlyoutWindow.UseBackdrop = false;
+        FlyoutWindow.ForceBackdrop = false;
 
         foreach (var dark in new[] { false, true })
         {
@@ -152,6 +166,21 @@ public static class Screenshots
         }
 
         File.WriteAllLines(Path.Combine(dir, "windows-render.log"), log);
+    }
+
+    /// <summary>Echtes Bildschirmfoto der Fensterfläche (inklusive dem, was Windows dahinter zeichnet).</summary>
+    private static void SaveScreen(Window w, string path)
+    {
+        var source = PresentationSource.FromVisual(w);
+        var scale = source?.CompositionTarget?.TransformToDevice.M11 ?? 1;
+        var x = (int)Math.Round(w.Left * scale) - 24;
+        var y = (int)Math.Round(w.Top * scale) - 24;
+        var width = (int)Math.Round(w.ActualWidth * scale) + 48;
+        var height = (int)Math.Round(w.ActualHeight * scale) + 48;
+        using var bmp = new System.Drawing.Bitmap(width, height);
+        using (var g = System.Drawing.Graphics.FromImage(bmp))
+            g.CopyFromScreen(x, y, 0, 0, new System.Drawing.Size(width, height));
+        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     // MARK: Fenster unsichtbar (außerhalb des Bildschirms) zeigen und zeichnen

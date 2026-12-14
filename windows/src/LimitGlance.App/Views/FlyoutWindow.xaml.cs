@@ -32,9 +32,35 @@ public partial class FlyoutWindow : Window
             e.Handled = true;
             HideFlyout();
         };
-        SourceInitialized += (_, _) => Native.StyleWindow(this);
+        SourceInitialized += (_, _) =>
+        {
+            Native.StyleWindow(this);
+            // Windows 11: durchscheinender Acrylic-Hintergrund wie bei den Popups des Systems.
+            if (UseBackdrop && Native.TryApplyAcrylic(this, ForceBackdrop))
+            {
+                Theme.UseAcrylicColors(this);
+                HasBackdrop = true;
+            }
+        };
+        // Hell/Dunkel gewechselt: Titelleisten-Farbe und Acrylic-Tönung nachziehen (nach Theme.Apply in App).
+        Microsoft.Win32.UserPreferenceChangedEventHandler onPrefs = (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            Native.StyleWindow(this);
+            if (HasBackdrop) Theme.UseAcrylicColors(this);
+        });
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += onPrefs;
+        Closed += (_, _) => Microsoft.Win32.SystemEvents.UserPreferenceChanged -= onPrefs;
         _vm.Update(_service);
     }
+
+    /// <summary>Acrylic-Hintergrund verwenden (aus für die gezeichneten Vorschaubilder, die keinen Desktop dahinter haben).</summary>
+    public static bool UseBackdrop { get; set; } = true;
+
+    /// <summary>Nur für Tests: Acrylic auch dann, wenn Transparenzeffekte in Windows aus sind.</summary>
+    public static bool ForceBackdrop { get; set; }
+
+    /// <summary>Hat dieses Fenster den Acrylic-Hintergrund bekommen?</summary>
+    public bool HasBackdrop { get; private set; }
 
     /// <summary>Klick aufs Symbol, während das Popup gerade per Fokusverlust zugegangen ist, soll es nicht sofort wieder öffnen.</summary>
     public bool JustHidden => (DateTime.UtcNow - _hiddenAt).TotalMilliseconds < 300;

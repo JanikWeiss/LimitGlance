@@ -40,6 +40,48 @@ internal static class Native
         }
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MARGINS { public int Left, Right, Top, Bottom; }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
+
+    private const int DWMSBT_NONE = 1;
+    private const int DWMSBT_TRANSIENTWINDOW = 3; // Acrylic, wie die Popups von Windows 11 (Schnelleinstellungen, Kalender)
+
+    /// <summary>Ab Windows 11 22H2 (Build 22621) gibt es den Systemhintergrund per DWM.</summary>
+    public static bool SupportsBackdrop => Environment.OSVersion.Version.Build >= 22621;
+
+    /// <summary>
+    /// Gibt dem Fenster den durchscheinenden Acrylic-Hintergrund von Windows 11. Nur ab 22H2 und nur, wenn
+    /// "Transparenzeffekte" in Windows eingeschaltet sind (<paramref name="force"/> übergeht das, nur für Tests).
+    /// Klappt etwas nicht, bleibt alles wie vorher (einfarbiger Hintergrund) und es kommt false zurück.
+    /// </summary>
+    public static bool TryApplyAcrylic(Window window, bool force = false)
+    {
+        if (!SupportsBackdrop || (!force && !Theme.TransparencyEnabled)) return false;
+        try
+        {
+            var hwnd = new WindowInteropHelper(window).EnsureHandle();
+            if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is not { } target) return false;
+            var type = DWMSBT_TRANSIENTWINDOW;
+            if (DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref type, sizeof(int)) != 0) return false;
+            var margins = new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 };
+            if (DwmExtendFrameIntoClientArea(hwnd, ref margins) != 0)
+            {
+                var none = DWMSBT_NONE;
+                DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref none, sizeof(int));
+                return false;
+            }
+            target.BackgroundColor = System.Windows.Media.Colors.Transparent;
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out POINT p);
 
