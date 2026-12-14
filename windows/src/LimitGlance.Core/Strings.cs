@@ -78,6 +78,7 @@ public static class Strings
         ["error.cloudflare"] = ("claude.ai verlangt gerade eine Browser-Prüfung. LimitGlance versucht es später erneut. Bleibt der Fehler, bitte neu anmelden.", "claude.ai is asking for a browser check. LimitGlance will try again later. If this persists, please sign in again."),
         ["error.rateLimited"] = ("Zu viele Anfragen. Nächster Versuch in {0}.", "Too many requests. Next try in {0}."),
         ["error.network"] = ("Keine Verbindung zu claude.ai", "Can't reach claude.ai"),
+        ["error.offline"] = ("Offline. LimitGlance aktualisiert, sobald du wieder online bist.", "Offline. LimitGlance will refresh once you're back online."),
         ["error.server"] = ("claude.ai antwortet mit Fehler {0}", "claude.ai responded with error {0}"),
         ["error.decoding"] = ("Antwort von claude.ai nicht lesbar. Eventuell hat sich die Seite geändert.", "Couldn't read claude.ai's response. The site may have changed."),
         ["error.noOrganization"] = ("Kein Konto mit Nutzungsdaten gefunden", "No account with usage data found"),

@@ -20,6 +20,8 @@ public struct RefreshPolicy: Sendable {
             if let w = wait, w > b { return min(w, 2 * 3600) }
             return b
         }
+        // Ohne Netz nicht länger warten: Die App fragt ohnehin erst wieder, wenn das Netz zurück ist.
+        if lastError == .offline { return base }
         if let e = lastError {
             return e.requiresSignIn ? 3600 : backoff(base)
         }

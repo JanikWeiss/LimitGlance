@@ -16,6 +16,7 @@ enum MacScreenshots {
     static func run(into dir: URL) async {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let store = UsageStore.shared
+        performanceTest(store: store)
 
         for scheme in Scheme.allCases {
             // 1. Das Fenster unter dem Menüleisten-Symbol, alle Zustände
@@ -53,6 +54,34 @@ enum MacScreenshots {
             // 4. Alle drei Symbol-Stile in der Menüleiste
             write(menuBarStyles(scheme: scheme), dir.appendingPathComponent("mac-menubar-styles-\(scheme.rawValue).png"))
         }
+    }
+
+    /// Misst wie unter Windows, wie schnell das Fenster unter dem Symbol aufgebaut ist und wie lange das Zeichnen
+    /// des Menüleisten-Symbols dauert. Ergebnis steht im Protokoll des Screenshots-Workflows ("Leistung: ...").
+    static func performanceTest(store: UsageStore) {
+        store.enterDemo(.critical) // der Zustand mit den meisten Karten
+        var times: [Double] = []
+        for _ in 0..<6 {
+            let start = Date()
+            let host = NSHostingView(rootView: PopoverView(store: store))
+            let size = host.fittingSize
+            host.frame = NSRect(origin: .zero, size: size)
+            host.layoutSubtreeIfNeeded()
+            host.displayIfNeeded()
+            times.append(Date().timeIntervalSince(start) * 1000)
+        }
+        let warm = times.dropFirst()
+        let iconStart = Date()
+        for style in AppSettings.MenuBarStyle.allCases {
+            for _ in 0..<25 {
+                _ = MenuBarIcon.make(snapshot: store.snapshot, style: style, signedIn: true, hasError: false)
+            }
+        }
+        let perIcon = Date().timeIntervalSince(iconStart) * 1000 / Double(25 * AppSettings.MenuBarStyle.allCases.count)
+        print(String(format: "Leistung: Fenster erstes Aufbauen %.0f ms, danach im Schnitt %.0f ms (max %.0f ms)",
+                     times[0], warm.reduce(0, +) / Double(warm.count), warm.max() ?? 0))
+        print(String(format: "Leistung: Menüleisten-Symbol zeichnen %.1f ms je Symbol", perIcon))
+        fflush(stdout)
     }
 
     enum Scheme: String, CaseIterable {

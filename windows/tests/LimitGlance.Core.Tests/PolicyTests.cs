@@ -44,6 +44,22 @@ public class PolicyTests
     }
 
     [Fact]
+    public void OfflineDoesNotBackOff()
+    {
+        // Ohne Netz wird nicht länger gewartet: Die App fragt wieder, sobald das Netz zurück ist.
+        var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(5) };
+        for (var i = 0; i < 3; i++) p.RecordFailure();
+        Assert.Equal(TimeSpan.FromMinutes(5), p.NextDelay(null, Now, new UsageException(UsageErrorKind.Offline)));
+        Strings.OverrideGerman(true);
+        try
+        {
+            Assert.Equal("Offline. LimitGlance aktualisiert, sobald du wieder online bist.", new UsageException(UsageErrorKind.Offline).UserMessage);
+            Assert.False(new UsageException(UsageErrorKind.Offline).RequiresSignIn);
+        }
+        finally { Strings.OverrideGerman(null); }
+    }
+
+    [Fact]
     public void NeverPollsMoreOftenThanEveryFiveMinutes()
     {
         var p = new RefreshPolicy { Interval = TimeSpan.FromMinutes(1) };

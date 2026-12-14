@@ -61,7 +61,9 @@ struct UsageProvider: TimelineProvider {
                 }
             }
             // Nach Fehlern etwas länger warten, sonst ca. alle 15 Minuten (iOS entscheidet letztlich selbst).
-            let next = now.addingTimeInterval(result.error == nil ? 15 * 60 : 30 * 60)
+            // Ohne Netz nicht länger warten: Das lag nicht an claude.ai.
+            let calm = result.error == nil || result.error == .offline
+            let next = now.addingTimeInterval(calm ? 15 * 60 : 30 * 60)
             completion(Timeline(entries: entries, policy: .after(next)))
         }
     }
