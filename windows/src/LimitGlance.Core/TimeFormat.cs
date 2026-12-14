@@ -82,6 +82,14 @@ public static class TimeFormat
         return $"{Strings.T("reset.in", Duration(reset - now))} · {ResetMoment(reset, now, zone)}";
     }
 
+    /// <summary>"Bei diesem Tempo leer in 1 Std. 20 Min." oder "Reicht bei diesem Tempo bis zum Reset"; null, wenn noch keine Prognose möglich ist.</summary>
+    public static string? PaceLine(UsageLimit limit, DateTimeOffset now) => limit.Projection(now) switch
+    {
+        { RunsOut: true, RunsOutAt: { } at } => Strings.T("pace.runsOut", Duration(at - now)),
+        { RunsOut: false } => Strings.T("pace.lasts"),
+        _ => null,
+    };
+
     public static string UpdatedAgo(DateTimeOffset fetchedAt, DateTimeOffset now)
     {
         var age = now - fetchedAt;

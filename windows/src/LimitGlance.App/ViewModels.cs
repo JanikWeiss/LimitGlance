@@ -24,7 +24,7 @@ public abstract class Observable : INotifyPropertyChanged
 
 public sealed class LimitRowViewModel : Observable
 {
-    private string _title = "", _percentText = "", _resetText = "", _paceText = "";
+    private string _title = "", _percentText = "", _resetText = "", _paceText = "", _spoken = "";
     private double _fraction, _pace = -1;
     private Brush _fill = Brushes.Teal;
     private bool _ahead;
@@ -36,7 +36,11 @@ public sealed class LimitRowViewModel : Observable
     public double Fraction { get => _fraction; set => Set(ref _fraction, value); }
     public double Pace { get => _pace; set => Set(ref _pace, value); }
     public Brush Fill { get => _fill; set => Set(ref _fill, value); }
+    /// <summary>Läuft das Limit bei gleichem Tempo vor dem Reset voll? (Prognose in Warnfarbe)</summary>
     public bool IsAhead { get => _ahead; set => Set(ref _ahead, value); }
+    public bool HasPace => _paceText.Length > 0;
+    /// <summary>Der ganze Inhalt der Karte als ein Satz, für die Sprachausgabe (Narrator).</summary>
+    public string SpokenText { get => _spoken; set => Set(ref _spoken, value); }
 
     public void Update(UsageLimit limit, string title, System.Windows.Media.Color accent, DateTimeOffset now)
     {
@@ -46,8 +50,9 @@ public sealed class LimitRowViewModel : Observable
         Fraction = pct / 100;
         Pace = limit.ElapsedFraction(now) ?? -1;
         ResetText = TimeFormat.ResetLine(limit, now);
-        IsAhead = limit.IsAheadOfPace(now);
-        PaceText = IsAhead ? T("pace.ahead") : "";
+        IsAhead = limit.Projection(now)?.RunsOut == true;
+        if (Set(ref _paceText, TimeFormat.PaceLine(limit, now) ?? "", nameof(PaceText))) Raise(nameof(HasPace));
+        SpokenText = string.Join(". ", new[] { $"{title}: {PercentText}", ResetText, PaceText }.Where(t => t.Length > 0));
         var color = Theme.ForSeverity(SeverityExtensions.ForPercent(pct), accent);
         if (Fill is not SolidColorBrush b || b.Color != color)
         {

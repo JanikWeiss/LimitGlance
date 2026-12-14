@@ -63,7 +63,20 @@ struct MenuBarLabel: View {
             signedIn: store.isSignedIn,
             hasError: store.lastError != nil
         ))
-        .accessibilityLabel(Text("LimitGlance"))
+        .accessibilityLabel(Text(spokenLabel))
+    }
+
+    /// Was VoiceOver beim Menüleisten-Symbol vorliest, z. B. "LimitGlance, 5 Std. 42 %, Woche 18 %".
+    private var spokenLabel: String {
+        var parts = [L10n.t("app.name")]
+        let now = Date()
+        if let s = store.snapshot?.session {
+            parts.append("\(L10n.t("limit.session.short")) \(TimeFormat.percent(s.effectivePercent(at: now)))")
+        }
+        if let w = store.snapshot?.weekly {
+            parts.append("\(L10n.t("limit.weekly.short")) \(TimeFormat.percent(w.effectivePercent(at: now)))")
+        }
+        return parts.joined(separator: ", ")
     }
 }
 

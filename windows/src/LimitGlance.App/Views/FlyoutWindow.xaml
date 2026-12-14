@@ -18,7 +18,7 @@
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
         <DataTemplate x:Key="BigLimit">
-            <Border Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}" AutomationProperties.Name="{Binding SpokenText}" Focusable="False">
                 <StackPanel>
                     <Grid>
                         <TextBlock Text="{Binding Title}" FontSize="13" Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
@@ -27,10 +27,22 @@
                     </Grid>
                     <c:Meter Value="{Binding Fraction}" Pace="{Binding Pace}" Fill="{Binding Fill}"
                              Track="{DynamicResource TrackBrush}" Marker="{DynamicResource SubtleTextBrush}" Height="8" Margin="0,6,0,8" />
-                    <Grid>
-                        <TextBlock Text="{Binding ResetText}" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding PaceText}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource WarningBrush}" />
-                    </Grid>
+                    <TextBlock Text="{Binding ResetText}" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
+                    <!-- Prognose: reicht es bis zum Reset? -->
+                    <TextBlock Text="{Binding PaceText}" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding HasPace, Converter={StaticResource Vis}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAhead}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </StackPanel>
             </Border>
         </DataTemplate>

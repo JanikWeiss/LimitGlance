@@ -25,20 +25,23 @@ public struct LimitCard: View {
                     .contentTransitionNumeric()
             }
             MeterBar(value: pct / 100, pace: limit.elapsedFraction(at: now), color: color)
-            HStack {
-                Text(TimeFormat.resetLine(limit, now: now))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            Text(TimeFormat.resetLine(limit, now: now))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            // Prognose: reicht es bis zum Reset?
+            if let pace = TimeFormat.paceLine(limit, now: now) {
+                let runsOut = limit.projection(at: now)?.runsOut == true
+                Label(pace, systemImage: runsOut ? "exclamationmark.triangle.fill" : "checkmark.circle")
+                    .font(.caption.weight(runsOut ? .semibold : .regular))
+                    .foregroundStyle(runsOut ? AnyShapeStyle(Palette.warning) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                Spacer(minLength: 4)
-                if limit.isAheadOfPace(at: now) {
-                    Text(L10n.t("pace.ahead"))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Palette.warning)
-                }
+                    .padding(.top, -4)
             }
         }
+        .accessibilityElement(children: .combine)
         .padding(14)
         .background(Palette.cardBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.07)))

@@ -21,7 +21,9 @@
 
 - **5-Stunden-Fenster** und **Wochenlimit** in Prozent, mit Balken
 - **Reset-Countdown**, live, z. B. „Reset in 2 Std. 14 Min. · heute 19:14“
-- **Zeitmarke** auf jedem Balken: Wie viel vom Zeitfenster ist schon vorbei? Liegt dein Verbrauch darüber, steht „Schneller als die Zeit“ daneben
+- **Zeitmarke** auf jedem Balken: Wie viel vom Zeitfenster ist schon vorbei?
+- **Prognose:** „Reicht bei diesem Tempo bis zum Reset“ oder, wenn es knapp wird, „Bei diesem Tempo leer in 40 Min.“ (lokal berechnet, keine zusätzliche Abfrage)
+- **Gutgeschriebene Resets** („Reset for free“) mit Link zum Einlösen auf claude.ai
 - **Modell-Wochenlimits** (z. B. Opus, Sonnet), wenn dein Plan welche hat
 - **Zusatznutzung / Ausgabenlimit** (z. B. „12,40 € von 50,00 €“)
 - **Benachrichtigungen** bei 90 % im 5-Stunden-Fenster, bei 75 % und 90 % der Woche und wenn ein volles Limit wieder frei ist
@@ -49,7 +51,7 @@
 
 - Anmeldung direkt bei claude.ai in einem eingebetteten Browserfenster. **Dein Passwort sieht die App nie**, sie übernimmt nur das Sitzungs-Cookie.
 - Alles bleibt auf deinem Gerät (Mac und iPhone: im Schlüsselbund, Windows: mit DPAPI verschlüsselt). Die App spricht **nur mit claude.ai** – keine eigenen Server, keine Statistiken, kein Tracking.
-- Abfragen sparsam: standardmäßig alle 3 Minuten, bei Fehlern seltener. Details: [docs/API.md](docs/API.md)
+- Abfragen sparsam: höchstens alle 5 Minuten, bei Fehlern seltener. Details: [docs/API.md](docs/API.md)
 
 ## Aufbau
 

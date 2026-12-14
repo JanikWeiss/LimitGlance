@@ -100,6 +100,39 @@ public class FormatTests : IDisposable
         Assert.True(limit.IsAheadOfPace(Now));
         Assert.False((limit with { Percent = 50 }).IsAheadOfPace(Now));
     }
+
+    [Fact]
+    public void ProjectionRunsOutOrLasts()
+    {
+        // 5 Stunden, 2 Stunden vorbei, 64 % verbraucht → 32 %/Std. → die restlichen 36 % reichen 67,5 Minuten.
+        var session = new UsageLimit(LimitKind.Session, null, 64, Now.AddHours(3));
+        var p = session.Projection(Now)!;
+        Assert.True(p.RunsOut);
+        Assert.Equal(Now.AddMinutes(67.5), p.RunsOutAt);
+        Assert.Equal("Bei diesem Tempo leer in 1 Std. 8 Min.", TimeFormat.PaceLine(session, Now));
+
+        // 30 % nach 2 Stunden → 15 %/Std. → reicht länger als die 3 Stunden bis zum Reset.
+        Assert.Equal("Reicht bei diesem Tempo bis zum Reset", TimeFormat.PaceLine(session with { Percent = 30 }, Now));
+        Assert.Equal("Reicht bei diesem Tempo bis zum Reset", TimeFormat.PaceLine(session with { Percent = 0 }, Now));
+
+        // Woche: 1 Tag vorbei, 45 % → die restlichen 55 % reichen 29 Std. 20 Min.
+        var weekly = new UsageLimit(LimitKind.Weekly, null, 45, Now.AddDays(6));
+        Assert.Equal("Bei diesem Tempo leer in 1 T. 5 Std.", TimeFormat.PaceLine(weekly, Now));
+    }
+
+    [Fact]
+    public void ProjectionNeedsEnoughData()
+    {
+        // Erst 10 Minuten im Fenster: zu früh für eine Prognose.
+        Assert.Null(new UsageLimit(LimitKind.Session, null, 20, Now.AddMinutes(290)).Projection(Now));
+        // Woche: erst 8 Stunden vorbei (unter 5 % von 7 Tagen).
+        Assert.Null(new UsageLimit(LimitKind.Weekly, null, 20, Now.AddDays(7).AddHours(-8)).Projection(Now));
+        // Schon voll, ohne Reset oder nach dem Reset: keine Prognose.
+        Assert.Null(new UsageLimit(LimitKind.Session, null, 100, Now.AddHours(1)).Projection(Now));
+        Assert.Null(new UsageLimit(LimitKind.Session, null, 50, null).Projection(Now));
+        Assert.Null(new UsageLimit(LimitKind.Session, null, 50, Now.AddMinutes(-1)).Projection(Now));
+        Assert.Null(TimeFormat.PaceLine(new UsageLimit(LimitKind.Session, null, 50, null), Now));
+    }
 }
 
 [CollectionDefinition("Strings", DisableParallelization = true)]

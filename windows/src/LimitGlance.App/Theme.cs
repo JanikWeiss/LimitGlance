@@ -83,6 +83,20 @@ public static class Theme
         r["WarningBrush"] = Freeze(new SolidColorBrush(Warning));
     }
 
+    /// <summary>Windows-Einstellung "Transparenzeffekte" (Personalisierung → Farben).</summary>
+    public static bool TransparencyEnabled => ReadDword("EnableTransparency") is not 0;
+
+    /// <summary>
+    /// Farben für ein Fenster mit Acrylic-Hintergrund: Fenster selbst durchsichtig, Karten leicht getönt
+    /// (wie die Karten in den Windows-11-Schnelleinstellungen), damit der Hintergrund durchscheint.
+    /// </summary>
+    public static void UseAcrylicColors(FrameworkElement window)
+    {
+        void Set(string key, string hex) => window.Resources[key] = Freeze(new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)));
+        Set("WindowBrush", IsDark ? "#4C202020" : "#66F3F3F3");
+        Set("CardBrush", IsDark ? "#0FFFFFFF" : "#B3FFFFFF");
+    }
+
     private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 
     private static int? ReadDword(string name)

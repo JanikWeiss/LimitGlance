@@ -53,7 +53,29 @@ public sealed record UsageLimit(
     /// <summary>True, wenn der Verbrauch schneller steigt als die Zeit vergeht (über der Diagonale).</summary>
     public bool IsAheadOfPace(DateTimeOffset now) =>
         ElapsedFraction(now) is { } f && EffectivePercent(now) / 100.0 > f + 0.05;
+
+    /// <summary>
+    /// Prognose: Reicht das Limit bis zum Reset, wenn es so weitergeht wie bisher in diesem Fenster?
+    /// Rechnet mit dem Durchschnitt seit Fensterbeginn (Reset minus Fensterlänge). null, wenn es dafür noch zu früh ist
+    /// (weniger als 5 % des Fensters, mindestens 15 Minuten), kein Reset bekannt ist oder das Limit schon voll ist.
+    /// </summary>
+    public PaceProjection? Projection(DateTimeOffset now)
+    {
+        if (ResetsAt is not { } reset || now >= reset) return null;
+        var percent = EffectivePercent(now);
+        if (percent >= 100) return null;
+        var elapsed = Window - (reset - now);
+        var minimum = TimeSpan.FromSeconds(Math.Max(Window.TotalSeconds * 0.05, 15 * 60));
+        if (elapsed < minimum) return null;
+        if (percent <= 0) return new PaceProjection(false, null);
+        var perSecond = percent / elapsed.TotalSeconds;
+        var runsOutAt = now + TimeSpan.FromSeconds((100 - percent) / perSecond);
+        return runsOutAt < reset ? new PaceProjection(true, runsOutAt) : new PaceProjection(false, null);
+    }
 }
+
+/// <summary>Ergebnis von <see cref="UsageLimit.Projection"/>: läuft das Limit vor dem Reset voll, und wann?</summary>
+public sealed record PaceProjection(bool RunsOut, DateTimeOffset? RunsOutAt);
 
 /// <summary>Art eines gutgeschriebenen Resets.</summary>
 public enum ResetKind

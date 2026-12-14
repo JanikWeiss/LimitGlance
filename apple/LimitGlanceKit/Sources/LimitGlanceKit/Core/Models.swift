@@ -47,6 +47,27 @@ public struct UsageLimit: Codable, Hashable, Identifiable, Sendable {
         guard let f = elapsedFraction(at: now) else { return false }
         return effectivePercent(at: now) / 100 > f + 0.05
     }
+
+    /// Prognose: Reicht das Limit bis zum Reset, wenn es so weitergeht wie bisher in diesem Fenster?
+    /// Rechnet mit dem Durchschnitt seit Fensterbeginn (Reset minus Fensterlänge). nil, wenn es dafür noch zu früh ist
+    /// (weniger als 5 % des Fensters, mindestens 15 Minuten), kein Reset bekannt ist oder das Limit schon voll ist.
+    public func projection(at now: Date) -> PaceProjection? {
+        guard let reset = resetsAt, now < reset else { return nil }
+        let percent = effectivePercent(at: now)
+        guard percent < 100 else { return nil }
+        let elapsed = window - reset.timeIntervalSince(now)
+        guard elapsed >= max(window * 0.05, 15 * 60) else { return nil }
+        guard percent > 0 else { return PaceProjection(runsOut: false, runsOutAt: nil) }
+        let perSecond = percent / elapsed
+        let runsOutAt = now.addingTimeInterval((100 - percent) / perSecond)
+        return runsOutAt < reset ? PaceProjection(runsOut: true, runsOutAt: runsOutAt) : PaceProjection(runsOut: false, runsOutAt: nil)
+    }
+}
+
+/// Ergebnis von `UsageLimit.projection(at:)`: läuft das Limit vor dem Reset voll, und wann?
+public struct PaceProjection: Hashable, Sendable {
+    public var runsOut: Bool
+    public var runsOutAt: Date?
 }
 
 /// Ein gutgeschriebener Reset, den man auf claude.ai unter Einstellungen → Nutzung einlösen kann
