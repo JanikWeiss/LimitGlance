@@ -69,14 +69,8 @@ public partial class App : Application
         _flyout.SignInRequested += ShowLogin;
         _flyout.SettingsRequested += ShowSettings;
 
-        _tray = new TaskbarIcon
-        {
-            ToolTipText = "LimitGlance",
-            NoLeftClickDelay = true,
-            ContextMenu = BuildMenu(),
-        };
-        _tray.TrayLeftMouseUp += (_, _) => ToggleFlyout();
-        _tray.ForceCreate(enablesEfficiencyMode: false);
+        CreateTrayIcons(settings.TrayStyle == "twoNumbers");
+        ScheduleTrayPromotion();
 
         _service.Changed += UpdateTray;
         _service.NotificationDue += n =>
@@ -206,33 +200,72 @@ public partial class App : Application
         else if (!_flyout.JustHidden) _flyout.ShowFlyout();
     }
 
+    private static Guid SessionIconId => H.NotifyIcon.Core.TrayIcon.CreateUniqueGuidFromString(Environment.ProcessPath + "#session");
+    private static Guid WeeklyIconId => H.NotifyIcon.Core.TrayIcon.CreateUniqueGuidFromString(Environment.ProcessPath + "#weekly");
+
+    private TaskbarIcon NewTrayIcon(Guid id)
+    {
+        // Feste ID je Symbol, damit Windows sich Position und "immer anzeigen" merkt.
+        var icon = new TaskbarIcon
+        {
+            Id = id,
+            ToolTipText = "LimitGlance",
+            NoLeftClickDelay = true,
+            ContextMenu = BuildMenu(),
+        };
+        icon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
+        icon.ForceCreate(enablesEfficiencyMode: false);
+        return icon;
+    }
+
+    /// <summary>
+    /// Legt die Symbole an. Windows setzt ein neues Symbol links neben die vorhandenen. Damit links 5 Stunden und
+    /// rechts die Woche steht, wird zuerst das Wochen-Symbol angelegt und danach das 5-Stunden-Symbol.
+    /// </summary>
+    private void CreateTrayIcons(bool withWeekly)
+    {
+        _tray?.Dispose();
+        _trayWeekly?.Dispose();
+        _tray = null;
+        _trayWeekly = null;
+        if (withWeekly) _trayWeekly = NewTrayIcon(WeeklyIconId);
+        _tray = NewTrayIcon(SessionIconId);
+    }
+
+    /// <summary>Kurz nach dem Anlegen kennt Windows die Symbole; dann einmalig auf "immer anzeigen" setzen.</summary>
+    private void ScheduleTrayPromotion()
+    {
+        foreach (var seconds in new[] { 3, 20 })
+        {
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                if (TrayPromotion.PromoteOwnIcons(new[] { SessionIconId, WeeklyIconId }))
+                {
+                    // Neu anmelden, damit Windows die Einstellung sofort anwendet.
+                    CreateTrayIcons(_trayWeekly is not null);
+                    UpdateTray();
+                }
+            };
+            timer.Start();
+        }
+    }
+
     private void UpdateTray()
     {
-        if (_tray is null || _service is null) return;
-        TrayIconRenderer.Apply(_tray, TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
+        if (_service is null) return;
+        var wantWeekly = _service.Settings.TrayStyle == "twoNumbers";
+        if (_tray is null || wantWeekly != (_trayWeekly is not null))
+        {
+            CreateTrayIcons(wantWeekly);
+            ScheduleTrayPromotion();
+        }
+
+        TrayIconRenderer.Apply(_tray!, TrayIconRenderer.Render(_service.Snapshot, _service.Settings.TrayStyle,
             _service.IsSignedIn, _service.LastError is not null, TrayIconRenderer.TrayPixelSize));
         var tip = FlyoutViewModel.Tooltip(_service);
-        _tray.ToolTipText = tip;
-
-        var wantWeekly = _service.Settings.TrayStyle == "twoNumbers";
-        if (wantWeekly && _trayWeekly is null)
-        {
-            _trayWeekly = new TaskbarIcon
-            {
-                // feste ID, damit Windows sich merkt, ob das Symbol immer sichtbar sein soll
-                Id = H.NotifyIcon.Core.TrayIcon.CreateUniqueGuidFromString(Environment.ProcessPath + "#weekly"),
-                ToolTipText = "LimitGlance",
-                NoLeftClickDelay = true,
-                ContextMenu = BuildMenu(),
-            };
-            _trayWeekly.TrayLeftMouseUp += (_, _) => ToggleFlyout();
-            _trayWeekly.ForceCreate(enablesEfficiencyMode: false);
-        }
-        else if (!wantWeekly && _trayWeekly is not null)
-        {
-            _trayWeekly.Dispose();
-            _trayWeekly = null;
-        }
+        _tray!.ToolTipText = tip;
         if (_trayWeekly is not null)
         {
             TrayIconRenderer.Apply(_trayWeekly, TrayIconRenderer.RenderWeekly(_service.Snapshot, _service.IsSignedIn, TrayIconRenderer.TrayPixelSize));

@@ -19,10 +19,11 @@ enum MenuBarIcon {
         let session = snap.session?.effectivePercent(at: now)
         let weekly = snap.weekly?.effectivePercent(at: now)
         let main = session ?? weekly ?? 0
+        if style == .twoNumbers { return twoNumbers(session: session, weekly: weekly, hasError: hasError) }
 
         let text: String
         switch style {
-        case .bars: text = ""
+        case .bars, .twoNumbers: text = ""
         case .barsAndPercent: text = TimeFormat.percent(main).replacingOccurrences(of: " ", with: "")
         case .percent:
             text = [session, weekly].compactMap { $0 }.map { "\(Int($0.rounded()))%" }.joined(separator: " · ")
@@ -44,6 +45,44 @@ enum MenuBarIcon {
                 let size = (text as NSString).size(withAttributes: attrs)
                 (text as NSString).draw(at: NSPoint(x: x, y: (rect.height - size.height) / 2), withAttributes: attrs)
                 x += textWidth
+            }
+            if hasError {
+                NSColor.systemOrange.setFill()
+                NSBezierPath(ovalIn: NSRect(x: rect.width - 4.5, y: rect.height - 6, width: 4.5, height: 4.5)).fill()
+            }
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
+    /// Links 5 Stunden, rechts Woche: je eine Prozentzahl mit einem dünnen Balken in der Farbe des Limits darunter.
+    /// Gleiches Bild wie der Stil "Zwei Prozentzahlen" unter Windows.
+    private static func twoNumbers(session: Double?, weekly: Double?, hasError: Bool) -> NSImage {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
+        let items: [(Double?, NSColor)] = [(session, Palette.nsSession), (weekly, Palette.nsWeekly)]
+        let texts = items.map { $0.0.map { "\(Int($0.rounded()))%" } ?? "–" }
+        let widths = texts.map { max(ceil(($0 as NSString).size(withAttributes: [.font: font]).width), 22) }
+        let gap: CGFloat = 6
+        let width = widths.reduce(0, +) + gap + (hasError ? 6 : 0)
+
+        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { rect in
+            var x: CGFloat = 0
+            for (i, item) in items.enumerated() {
+                let w = widths[i]
+                let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
+                let size = (texts[i] as NSString).size(withAttributes: attrs)
+                (texts[i] as NSString).draw(at: NSPoint(x: x + (w - size.width) / 2, y: 4), withAttributes: attrs)
+                // Balken darunter: Spur + Füllung in der Farbe des Limits (gelb/rot bei Warnung/kritisch)
+                let track = NSRect(x: x, y: 0.5, width: w, height: 2.5)
+                NSColor.labelColor.withAlphaComponent(0.25).setFill()
+                NSBezierPath(roundedRect: track, xRadius: 1.25, yRadius: 1.25).fill()
+                let v = min(max((item.0 ?? 0) / 100, 0), 1)
+                if v > 0 {
+                    color(item.0 ?? 0, item.1).setFill()
+                    NSBezierPath(roundedRect: NSRect(x: x, y: 0.5, width: max(2.5, w * v), height: 2.5), xRadius: 1.25, yRadius: 1.25).fill()
+                }
+                x += w + gap
             }
             if hasError {
                 NSColor.systemOrange.setFill()

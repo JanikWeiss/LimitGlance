@@ -166,8 +166,8 @@ enum MacScreenshots {
 
     private static func menuBarStyles(scheme: Scheme) -> NSImage {
         let rows: [(AppSettings.MenuBarStyle, DemoScenario)] = [
-            (.barsAndPercent, .normal), (.bars, .normal), (.percent, .normal),
-            (.barsAndPercent, .critical), (.bars, .critical), (.percent, .critical),
+            (.twoNumbers, .normal), (.barsAndPercent, .normal), (.bars, .normal), (.percent, .normal),
+            (.twoNumbers, .critical), (.barsAndPercent, .critical), (.bars, .critical), (.percent, .critical),
         ]
         let rowHeight: CGFloat = 30
         let size = NSSize(width: 360, height: rowHeight * CGFloat(rows.count) + 16)
@@ -181,6 +181,7 @@ enum MacScreenshots {
                 let y = rect.height - 8 - rowHeight * CGFloat(i + 1)
                 let name: String
                 switch row.0 {
+                case .twoNumbers: name = L10n.t("menubar.style.twoNumbers")
                 case .barsAndPercent: name = L10n.t("menubar.style.barsAndPercent")
                 case .bars: name = L10n.t("menubar.style.bars")
                 case .percent: name = L10n.t("menubar.style.percent")
