@@ -142,7 +142,9 @@ jobs:
         run: |
           # Wie bei einem echten Nutzer: ohne Demo, ohne Anmeldung. Taskleisten-Symbole und Anmeldefenster
           # (WebView2) müssen erscheinen und die App muss danach noch laufen. Hätte den Absturz aus v0.2.0 gefunden.
-          $p = Start-Process -FilePath "out/LimitGlance.exe" -PassThru
+          # Getestet wird dieselbe Einzeldatei wie im Release (vorkompiliert, gepackt), damit auch die Startzeit stimmt.
+          dotnet publish windows/src/LimitGlance.App -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o pub
+          $p = Start-Process -FilePath "pub/LimitGlance.exe" -PassThru
           Start-Sleep -Seconds 30
           $log = Join-Path $env:LOCALAPPDATA "LimitGlance\limitglance.log"
           if (Test-Path $log) { Get-Content $log }
