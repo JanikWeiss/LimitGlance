@@ -68,6 +68,7 @@ Gibt es mehrere Organisationen (z. B. privat + Team), nimmt die App die erste mi
    - `noData`: sonst (z. B. Free)
 6. **Resets:** nur wenn `cedar_ember.eligible = true`. Gezählt wird `resets_left` (ganze Zahl 1 bis 50) jeder Gutschrift, die nicht `paused` ist, schon begonnen hat (`starts_at`) und noch nicht abgelaufen ist (`ends_at`); ein unlesbares Datum zählt nicht. Art nach `clears`: `five_hour` + `seven_day` = voll, nur `seven_day` = Woche, ein anderes `seven_day_…` = Modell (Name, wenn es genau ein `weekly_scoped`-Modell gibt), nur `five_hour` = 5 Stunden. Gleiche Arten werden addiert, frühester Ablauf zählt, Sortierung nach Ablauf. Mehr als 50 insgesamt oder mehr als 200 Gutschriften: nichts anzeigen. Die Apps lösen nie selbst ein, sie öffnen nur die Nutzungsseite. Resets erscheinen in der Übersicht, nicht im Widget.
 7. **Zeiten:** Sekundenbruchteile werden abgeschnitten. Nach `resets_at` zeigt die App 0 %, bis frische Daten kommen.
+8. **Prognose** (nur Anzeige, lokal gerechnet): Fensterbeginn = `resets_at` minus 5 Stunden bzw. 7 Tage. Verbrauch pro Sekunde = Prozent ÷ vergangene Zeit. Erreicht dieser Durchschnitt 100 % vor `resets_at`, zeigt die App „Bei diesem Tempo leer in …“ (Warnfarbe), sonst „Reicht bei diesem Tempo bis zum Reset“. Keine Prognose, solange weniger als 5 % des Fensters vorbei sind (mindestens 15 Minuten), ohne Reset-Zeit oder bei 100 %.
 
 Die Testdaten in [`fixtures/`](../fixtures) mit den erwarteten Ergebnissen in `expected.json` werden von beiden Test-Suites geprüft.
 

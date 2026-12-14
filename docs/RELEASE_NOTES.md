@@ -1,5 +1,12 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.4
+
+- **Prognose auf allen Geräten:** Unter jedem Limit steht jetzt, ob es bei deinem bisherigen Tempo bis zum Reset reicht. Wird es knapp, steht dort in Orange zum Beispiel „Bei diesem Tempo leer in 40 Min.“. Das rechnet die App selbst aus, es gibt dafür keine zusätzliche Abfrage bei claude.ai.
+- **Windows 11:** Das Popup hat jetzt den leicht durchscheinenden Hintergrund (Acrylic) wie die Popups von Windows selbst, etwa die Schnelleinstellungen. Sind in Windows die Transparenzeffekte aus oder ist Windows älter, bleibt es wie bisher.
+- **Windows:** Die Taste Esc schließt das Popup.
+- **Barrierefreiheit:** Die Sprachausgabe liest jede Limit-Karte als einen Satz vor (Windows-Sprachausgabe, VoiceOver), und auf dem Mac nennt VoiceOver beim Menüleisten-Symbol beide Zahlen.
+
 ### Neu in 0.2.3
 
 - **Windows:** Die beiden Zahlen stehen jetzt direkt in der Taskleiste statt hinter dem Pfeil ^, links 5 Stunden, rechts Woche.
