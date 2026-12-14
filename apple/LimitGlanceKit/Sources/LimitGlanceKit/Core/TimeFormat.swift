@@ -78,6 +78,13 @@ public enum TimeFormat {
         return "\(L10n.t("reset.in", duration(reset.timeIntervalSince(now)))) · \(resetMoment(reset, now: now, timeZone: timeZone))"
     }
 
+    /// "Bei diesem Tempo leer in 1 Std. 20 Min." oder "Reicht bei diesem Tempo bis zum Reset"; nil, wenn noch keine Prognose möglich ist.
+    public static func paceLine(_ limit: UsageLimit, now: Date) -> String? {
+        guard let p = limit.projection(at: now) else { return nil }
+        if p.runsOut, let at = p.runsOutAt { return L10n.t("pace.runsOut", duration(at.timeIntervalSince(now))) }
+        return L10n.t("pace.lasts")
+    }
+
     public static func updatedAgo(_ fetchedAt: Date, now: Date) -> String {
         let age = now.timeIntervalSince(fetchedAt)
         return age < 60 ? L10n.t("updated.justNow") : L10n.t("updated.ago", duration(age))

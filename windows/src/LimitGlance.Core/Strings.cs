@@ -43,8 +43,8 @@ public static class Strings
         ["updated.never"] = ("Noch keine Daten", "No data yet"),
         ["updated.refreshing"] = ("Wird aktualisiert …", "Refreshing …"),
 
-        ["pace.ahead"] = ("Schneller als die Zeit", "Ahead of pace"),
-        ["pace.onTrack"] = ("Im Rahmen", "On track"),
+        ["pace.runsOut"] = ("Bei diesem Tempo leer in {0}", "At this pace, runs out in {0}"),
+        ["pace.lasts"] = ("Reicht bei diesem Tempo bis zum Reset", "At this pace, lasts until reset"),
 
         ["resets.title"] = ("Verfügbare Resets", "Available resets"),
         ["resets.redeem"] = ("Einlösen", "Redeem"),

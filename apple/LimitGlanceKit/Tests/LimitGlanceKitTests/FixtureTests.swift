@@ -178,6 +178,27 @@ final class FormatAndPolicyTests: XCTestCase {
         XCTAssertEqual(UsageLimit(kind: .session, percent: 80, resetsAt: now.addingTimeInterval(-1)).effectivePercent(at: now), 0)
     }
 
+    func testProjection() {
+        // Gleiche Fälle wie FormatTests.ProjectionRunsOutOrLasts / ProjectionNeedsEnoughData in C#.
+        let session = UsageLimit(kind: .session, percent: 64, resetsAt: now.addingTimeInterval(3 * 3600))
+        let p = session.projection(at: now)!
+        XCTAssertTrue(p.runsOut)
+        XCTAssertEqual(p.runsOutAt!.timeIntervalSince(now), 67.5 * 60, accuracy: 0.01)
+        XCTAssertEqual(TimeFormat.paceLine(session, now: now), "Bei diesem Tempo leer in 1 Std. 8 Min.")
+        var slow = session; slow.percent = 30
+        XCTAssertEqual(TimeFormat.paceLine(slow, now: now), "Reicht bei diesem Tempo bis zum Reset")
+        var idle = session; idle.percent = 0
+        XCTAssertEqual(TimeFormat.paceLine(idle, now: now), "Reicht bei diesem Tempo bis zum Reset")
+        let weekly = UsageLimit(kind: .weekly, percent: 45, resetsAt: now.addingTimeInterval(6 * 86400))
+        XCTAssertEqual(TimeFormat.paceLine(weekly, now: now), "Bei diesem Tempo leer in 1 T. 5 Std.")
+
+        XCTAssertNil(UsageLimit(kind: .session, percent: 20, resetsAt: now.addingTimeInterval(290 * 60)).projection(at: now))
+        XCTAssertNil(UsageLimit(kind: .weekly, percent: 20, resetsAt: now.addingTimeInterval(7 * 86400 - 8 * 3600)).projection(at: now))
+        XCTAssertNil(UsageLimit(kind: .session, percent: 100, resetsAt: now.addingTimeInterval(3600)).projection(at: now))
+        XCTAssertNil(UsageLimit(kind: .session, percent: 50, resetsAt: nil).projection(at: now))
+        XCTAssertNil(UsageLimit(kind: .session, percent: 50, resetsAt: now.addingTimeInterval(-60)).projection(at: now))
+    }
+
     func testRefreshPolicy() {
         XCTAssertEqual(RefreshPolicy(interval: 60).nextDelay(snapshot: nil, now: now), 300) // nie öfter als alle 5 Minuten
         var p = RefreshPolicy(interval: 300)
