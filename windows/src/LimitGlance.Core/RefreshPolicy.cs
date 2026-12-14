@@ -25,6 +25,8 @@ public sealed class RefreshPolicy
             var backoff = Backoff(interval);
             return wait > backoff ? Min(wait, TimeSpan.FromHours(2)) : backoff;
         }
+        // Ohne Netz nicht länger warten: Die App fragt ohnehin erst wieder, wenn das Netz zurück ist.
+        if (lastError is { Kind: UsageErrorKind.Offline }) return interval;
         if (lastError is not null)
         {
             if (lastError.RequiresSignIn) return TimeSpan.FromHours(1);

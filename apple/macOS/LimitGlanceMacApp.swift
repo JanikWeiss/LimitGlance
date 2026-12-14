@@ -36,11 +36,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 WindowManager.shared.showLogin()
             }
         }
-        // Nach dem Aufwachen aus dem Ruhezustand sofort aktualisieren.
+        // Nach dem Aufwachen aus dem Ruhezustand aktualisieren. Ein paar Sekunden warten, bis das WLAN wieder
+        // verbunden ist; ist es dann noch nicht da, holt die App das nach, sobald das Netz zurückkommt.
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { _ in
-            Task { @MainActor in UsageStore.shared.start() }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                UsageStore.shared.start()
+            }
         }
     }
 

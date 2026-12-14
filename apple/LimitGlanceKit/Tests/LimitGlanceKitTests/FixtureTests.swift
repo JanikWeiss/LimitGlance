@@ -206,6 +206,16 @@ final class FormatAndPolicyTests: XCTestCase {
         p.recordFailure(); p.recordFailure()
         XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .network("x")), 600)
         XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .rateLimited(retryAfter: 1200)), 1200)
+        // Ohne Netz kein Hochzählen der Pause: Die App fragt wieder, sobald das Netz zurück ist.
+        XCTAssertEqual(p.nextDelay(snapshot: nil, now: now, lastError: .offline), 300)
+    }
+
+    func testOfflineErrors() {
+        XCTAssertEqual(UsageError.fromTransport(URLError(.notConnectedToInternet)), .offline)
+        XCTAssertEqual(UsageError.fromTransport(URLError(.networkConnectionLost)), .offline)
+        XCTAssertFalse(UsageError.fromTransport(URLError(.timedOut)).isOffline)
+        XCTAssertFalse(UsageError.offline.requiresSignIn)
+        XCTAssertEqual(UsageError.offline.message, "Offline. LimitGlance aktualisiert, sobald du wieder online bist.")
     }
 
     func testNotifications() {

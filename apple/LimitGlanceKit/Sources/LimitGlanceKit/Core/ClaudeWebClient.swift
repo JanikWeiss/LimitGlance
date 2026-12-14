@@ -142,7 +142,7 @@ public final class ClaudeWebClient: @unchecked Sendable {
         do {
             (data, response) = try await session.data(for: req, delegate: NoRedirects.shared)
         } catch {
-            throw UsageError.network(error.localizedDescription)
+            throw UsageError.fromTransport(error)
         }
         guard let http = response as? HTTPURLResponse else { throw UsageError.network("no http") }
 

@@ -1,5 +1,11 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.5
+
+- **Ohne Internet:** Hat dein Gerät gerade kein Netz (WLAN aus, Flugmodus, Zug), zeigt LimitGlance „Offline“ und den letzten Stand, statt immer längere Pausen einzulegen. Sobald das Netz zurück ist, aktualisiert die App nach wenigen Sekunden von selbst. Das gilt für Mac, iPhone, Widget und Windows.
+- **Nach dem Aufklappen oder Aufwachen:** Die App wartet ein paar Sekunden, bis das WLAN wieder verbunden ist, und holt dann die Zahlen. Vorher kam dabei oft kurz eine Fehlermeldung und die Zahlen blieben bis zu 5 Minuten alt.
+- **Mac:** Der Prüflauf misst jetzt auch auf dem Mac, wie schnell das Fenster unter dem Symbol aufgebaut und das Symbol gezeichnet wird.
+
 ### Neu in 0.2.4
 
 - **Prognose auf allen Geräten:** Unter jedem Limit steht jetzt, ob es bei deinem bisherigen Tempo bis zum Reset reicht. Wird es knapp, steht dort in Orange zum Beispiel „Bei diesem Tempo leer in 40 Min.“. Das rechnet die App selbst aus, es gibt dafür keine zusätzliche Abfrage bei claude.ai.

@@ -79,7 +79,12 @@ public partial class App : Application
 
         SystemEvents.PowerModeChanged += (_, args) =>
         {
-            if (args.Mode == PowerModes.Resume) Dispatcher.BeginInvoke(() => _service.Kick());
+            // Nach dem Standby ein paar Sekunden warten, bis das WLAN wieder verbunden ist.
+            if (args.Mode == PowerModes.Resume) Dispatcher.BeginInvoke(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5));
+                _service.Kick();
+            });
         };
         SystemEvents.UserPreferenceChanged += (_, _) => Dispatcher.BeginInvoke(() =>
         {

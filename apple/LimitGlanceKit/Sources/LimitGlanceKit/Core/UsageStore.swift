@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import SwiftUI
 import UserNotifications
 #if canImport(WidgetKit)
@@ -34,6 +35,10 @@ public final class UsageStore: ObservableObject {
 
     public var isSignedIn: Bool { credentials?.isValid == true }
 
+    /// Hat das Gerät gerade Netz? Ohne Netz wird nicht abgefragt; kommt es zurück, wird gleich aktualisiert.
+    @Published public private(set) var isOnline = true
+    private let pathMonitor = NWPathMonitor()
+
     private init() {
         let s = SharedStore.loadSettings()
         settings = s
@@ -43,6 +48,28 @@ public final class UsageStore: ObservableObject {
         applySettings()
         tickTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick &+= 1 }
+        }
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            let online = path.status == .satisfied
+            Task { @MainActor in self?.networkChanged(online: online) }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "LimitGlance.network", qos: .utility))
+    }
+
+    private func networkChanged(online: Bool) {
+        let cameBack = online && !isOnline
+        isOnline = online
+        guard cameBack, !isDemo, loopTask != nil else { return }
+        // Netz ist zurück (z. B. nach dem Aufwachen oder Flugmodus): kurz warten, bis WLAN und DNS bereit sind,
+        // dann aktualisieren. Nur wenn der letzte Versuch am Netz scheiterte; die 5-Minuten-Regel bleibt.
+        switch lastError {
+        case .some(.offline), .some(.network):
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                self?.start()
+            }
+        default:
+            break
         }
     }
 
@@ -113,7 +140,13 @@ public final class UsageStore: ObservableObject {
 
     public func refresh() async {
         guard !isDemo, !isRefreshing, var creds = credentials, creds.isValid else { return }
+        // Ohne Netz gar nicht erst fragen. Zählt nicht als Fehlversuch und nicht als Abfrage.
+        guard isOnline else {
+            if lastError?.requiresSignIn != true { lastError = .offline }
+            return
+        }
         let startKey = creds.sessionKey
+        let previousAttempt = lastAttempt
         isRefreshing = true
         lastAttempt = Date()
         defer { isRefreshing = false }
@@ -126,6 +159,10 @@ public final class UsageStore: ObservableObject {
             deliver(planner.evaluate(snap, now: Date()))
             settings.sentNotificationKeys = planner.sentKeys
             reloadWidgets()
+        } catch let e as UsageError where e.isOffline {
+            // Netz weg: claude.ai wurde nicht erreicht, also kein Versuch im Sinne der 5-Minuten-Regel.
+            lastError = e
+            lastAttempt = previousAttempt
         } catch let e as UsageError {
             lastError = e
             policy.recordFailure()

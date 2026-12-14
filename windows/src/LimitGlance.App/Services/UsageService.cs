@@ -35,6 +35,25 @@ public sealed class UsageService
         _client = new ClaudeWebClient(transport: _transport);
         ApplySettings();
         Notifications.Restore(settings.SentNotificationKeys);
+        // Netz zurück (WLAN wieder verbunden, nach dem Standby): gleich aktualisieren, wenn es vorher daran scheiterte.
+        System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (_, e) =>
+        {
+            if (!e.IsAvailable || IsDemo) return;
+            if (LastError?.Kind is not (UsageErrorKind.Offline or UsageErrorKind.Network)) return;
+            Application.Current?.Dispatcher.BeginInvoke(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                Log.Info("Netz wieder da, aktualisiere");
+                Start();
+            });
+        };
+    }
+
+    /// <summary>Hat der Rechner gerade irgendeine Netzverbindung?</summary>
+    private static bool IsOnline()
+    {
+        try { return System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable(); }
+        catch { return true; }
     }
 
     public bool IsSignedIn => Credentials?.IsValid == true;
@@ -114,6 +133,13 @@ public sealed class UsageService
         try
         {
             if (Credentials is not { IsValid: true } creds) return;
+            // Ohne Netz gar nicht erst fragen. Zählt nicht als Fehlversuch und nicht als Abfrage.
+            if (!IsOnline())
+            {
+                if (LastError is not { RequiresSignIn: true }) LastError = new UsageException(UsageErrorKind.Offline);
+                RaiseChanged();
+                return;
+            }
             _lastAttempt = DateTimeOffset.UtcNow;
             IsRefreshing = true;
             RaiseChanged();
@@ -128,6 +154,12 @@ public sealed class UsageService
                     Application.Current.Dispatcher.Invoke(() => NotificationDue?.Invoke(n));
                 Settings.SentNotificationKeys = Notifications.SentKeys.TakeLast(50).ToList();
                 Storage.SaveSettings(Settings);
+            }
+            catch (UsageException e) when (e.Kind == UsageErrorKind.Network && !IsOnline())
+            {
+                // Netz ist während des Abrufs weggefallen: wie offline behandeln, kein Fehlversuch.
+                Log.Info("Abruf ohne Netz abgebrochen");
+                LastError = new UsageException(UsageErrorKind.Offline);
             }
             catch (UsageException e)
             {

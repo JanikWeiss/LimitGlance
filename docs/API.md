@@ -80,8 +80,9 @@ Die Testdaten in [`fixtures/`](../fixtures) mit den erwarteten Ergebnissen in `e
 | 403 mit HTML / 200 mit HTML | Cloudflare-Prüfung | Nichts umgehen: Fehler anzeigen, später mit wachsendem Abstand erneut; bleibt es, neu anmelden |
 | 429 | zu viele Anfragen | `Retry-After` beachten, sonst exponentiell warten (max. 30 Min.) |
 | sonstige | Server/Netz | exponentiell warten |
+| kein Netz (Gerät offline) | WLAN aus, Flugmodus, gerade aufgewacht | gar nicht erst fragen, „Offline“ anzeigen, nicht länger warten; sobald das Netz zurück ist, nach 3 Sekunden aktualisieren (zählt nicht als Abfrage) |
 
-Standard-Intervall: alle 5 Minuten (einstellbar 5, 10, 15 oder 30, nie öfter als alle 5 Minuten, auch nicht im Widget). Nach Fehlern wächst der Abstand bis 30 Minuten, bei Drosselung (429) gilt `Retry-After` bis 2 Stunden. Zusätzlich 20 Sekunden nach jedem Reset und beim Aufwachen aus dem Ruhezustand. Countdown und Zeitmarke werden lokal berechnet, dafür ist keine Anfrage nötig.
+Standard-Intervall: alle 5 Minuten (einstellbar 5, 10, 15 oder 30, nie öfter als alle 5 Minuten, auch nicht im Widget). Nach Fehlern wächst der Abstand bis 30 Minuten, bei Drosselung (429) gilt `Retry-After` bis 2 Stunden. Zusätzlich 20 Sekunden nach jedem Reset und 5 Sekunden nach dem Aufwachen aus dem Ruhezustand (dann ist das WLAN meist wieder verbunden). Countdown und Zeitmarke werden lokal berechnet, dafür ist keine Anfrage nötig.
 
 ## Windows: Abruf über den eingebauten Browser
 

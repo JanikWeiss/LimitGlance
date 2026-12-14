@@ -7,6 +7,8 @@ public enum UsageErrorKind
     Cloudflare,
     RateLimited,
     Network,
+    /// <summary>Das Gerät hat gerade kein Netz. Kein Fehler von claude.ai.</summary>
+    Offline,
     Server,
     Decoding,
     NoOrganization,
@@ -34,6 +36,7 @@ public sealed class UsageException : Exception
         UsageErrorKind.Cloudflare => Strings.T("error.cloudflare"),
         UsageErrorKind.RateLimited => Strings.T("error.rateLimited", TimeFormat.Duration(RetryAfter ?? TimeSpan.FromMinutes(5))),
         UsageErrorKind.Network => Strings.T("error.network"),
+        UsageErrorKind.Offline => Strings.T("error.offline"),
         UsageErrorKind.Server => Strings.T("error.server", StatusCode ?? 0),
         UsageErrorKind.Decoding => Strings.T("error.decoding"),
         UsageErrorKind.NoOrganization => Strings.T("error.noOrganization"),
