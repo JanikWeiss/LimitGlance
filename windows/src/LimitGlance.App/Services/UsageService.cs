@@ -90,6 +90,14 @@ public sealed class UsageService
     /// <summary>Manuelles Aktualisieren (höchstens alle 10 Sekunden).</summary>
     private DateTimeOffset _lastAttempt = DateTimeOffset.MinValue;
 
+    /// <summary>Beim Öffnen des Popups: nur abrufen, wenn der Stand älter als 5 Minuten ist und kein Versuch gerade erst lief.</summary>
+    public async Task RefreshIfStaleAsync()
+    {
+        if (Snapshot is { } s && DateTimeOffset.UtcNow - s.FetchedAt < RefreshPolicy.MinimumInterval) return;
+        if (DateTimeOffset.UtcNow - _lastAttempt < TimeSpan.FromMinutes(1)) return;
+        await RefreshAsync();
+    }
+
     public async Task RefreshNowAsync()
     {
         if (DateTimeOffset.UtcNow - _lastManualRefresh < TimeSpan.FromSeconds(10)) return;

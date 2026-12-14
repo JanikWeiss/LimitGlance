@@ -36,7 +36,10 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid Margin="12">
+    <Grid x:Name="Root" Margin="12">
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="RootShift" />
+        </Grid.RenderTransform>
         <StackPanel>
             <!-- Kopfzeile -->
             <Grid Margin="2,0,0,10">

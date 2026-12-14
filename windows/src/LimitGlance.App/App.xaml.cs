@@ -93,6 +93,7 @@ public partial class App : Application
         redraw.Start();
 
         _service.Start();
+        Log.Info($"Bereit nach {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:F0} ms (Start bis Symbole)");
 
         if (!_service.IsSignedIn)
         {

@@ -57,6 +57,40 @@ public static class Screenshots
         await transport.ClearAsync();
     }
 
+    /// <summary>
+    /// Misst, wie schnell das Popup aufgeht und wie lange das Zeichnen der Taskleisten-Symbole dauert.
+    /// Ergebnisse stehen in der Logdatei. Grobe Grenzen, damit ein deutlicher Rückschritt auffällt.
+    /// </summary>
+    private static async Task PerformanceTestAsync(UsageService service)
+    {
+        service.EnterDemo(DemoScenario.Normal);
+        var flyout = new FlyoutWindow(service);
+        var times = new List<double>();
+        for (var i = 0; i < 6; i++)
+        {
+            flyout.ShowFlyout();
+            await Task.Delay(400);
+            times.Add(flyout.LastOpenMs);
+            flyout.HideFlyout();
+            await Task.Delay(150);
+        }
+        flyout.Close();
+        var warm = times.Skip(1).ToList();
+        Log.Info($"Leistung: Popup erstes Öffnen {times[0]:F0} ms, danach im Schnitt {warm.Average():F0} ms (max {warm.Max():F0} ms)");
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (var i = 0; i < 50; i++)
+        {
+            TrayIconRenderer.ToIcon(TrayIconRenderer.Render(service.Snapshot, "twoNumbers", true, false, 24)).Dispose();
+            TrayIconRenderer.ToIcon(TrayIconRenderer.RenderWeekly(service.Snapshot, true, 24)).Dispose();
+        }
+        var perIcon = watch.Elapsed.TotalMilliseconds / 100;
+        Log.Info($"Leistung: Taskleisten-Symbol zeichnen {perIcon:F1} ms je Symbol");
+
+        if (warm.Average() > 300) throw new InvalidOperationException($"Popup öffnet zu langsam ({warm.Average():F0} ms)");
+        if (perIcon > 50) throw new InvalidOperationException($"Symbol zeichnen zu langsam ({perIcon:F1} ms)");
+    }
+
     public static async Task RunAsync(string dir)
     {
         Directory.CreateDirectory(dir);
@@ -68,6 +102,7 @@ public static class Screenshots
         var service = new UsageService(new AppSettings());
         await TraySmokeTestAsync(service);
         await TransportSmokeTestAsync();
+        await PerformanceTestAsync(service);
 
         foreach (var dark in new[] { false, true })
         {
