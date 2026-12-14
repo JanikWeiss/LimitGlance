@@ -49,34 +49,35 @@ public partial class FlyoutWindow : Window
 
     public void ShowFlyout()
     {
+        var watch = Stopwatch.StartNew();
         _vm.Update(_service);
-        Opacity = 0;
-        Show();
+        // Erst an die richtige Stelle, dann zeigen: Das Fenster selbst wird nie bewegt (das ruckelt unter Windows,
+        // weil jeder Schritt ein Fenster-Verschieben wäre). Animiert wird nur der Inhalt, das macht die Grafikkarte.
         UpdateLayout();
         PlaceNearTray();
+        Show();
+        PlaceNearTray(); // Höhe steht erst nach dem ersten Anzeigen sicher fest
         Activate();
         _ticker.Start();
 
-        // sanft einblenden und leicht hochgleiten
-        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160));
-        BeginAnimation(OpacityProperty, fade);
-        var targetTop = Top;
-        var slide = new DoubleAnimation(targetTop + 12, targetTop, TimeSpan.FromMilliseconds(220))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
-        BeginAnimation(TopProperty, slide);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(120)));
+        RootShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
 
-        // Daten älter als eine Minute? Dann gleich auffrischen.
-        if (_service.Snapshot is { } s && DateTimeOffset.UtcNow - s.FetchedAt > TimeSpan.FromMinutes(1))
-            _ = _service.RefreshAsync();
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => LastOpenMs = watch.Elapsed.TotalMilliseconds);
+
+        // Stand älter als 5 Minuten? Dann auffrischen (nicht öfter, siehe RefreshPolicy).
+        _ = _service.RefreshIfStaleAsync();
     }
+
+    /// <summary>Wie lange das letzte Öffnen bis zum fertigen Aufbau gedauert hat (für den Leistungstest).</summary>
+    public double LastOpenMs { get; private set; }
 
     public void HideFlyout()
     {
         if (!IsVisible) return;
         _ticker.Stop();
-        BeginAnimation(TopProperty, null);
         Hide();
         _hiddenAt = DateTime.UtcNow;
     }

@@ -37,7 +37,7 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "Ungültiger Tag: $TAG" >&2; exit 1; }
           echo "VERSION=${TAG#v}" >> $GITHUB_ENV
       - name: Veröffentlichen
-        run: dotnet publish windows/src/LimitGlance.App -c Release -r ${{ matrix.rid }} --self-contained true -p:Version=${{ env.VERSION }} -o out
+        run: dotnet publish windows/src/LimitGlance.App -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }} -o out
       - name: Umbenennen
         shell: bash
         run: |

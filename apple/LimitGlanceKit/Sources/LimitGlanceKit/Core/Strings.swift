@@ -119,7 +119,7 @@ public enum L10n {
         "settings.trayStyle": ("Symbol zeigt", "Icon shows"),
         "settings.trayStyle.bars": ("Zwei Balken", "Two bars"),
         "settings.trayStyle.twoNumbers": ("Zwei Prozentzahlen (5 Std. und Woche)", "Two percentages (5h and week)"),
-        "settings.trayStyle.twoNumbers.hint": ("Zwei Symbole: türkis = 5 Stunden, lila = Woche. Stehen sie nur hinter dem Pfeil ^, zieh sie mit der Maus in die Taskleiste.", "Two icons: teal = 5 hours, purple = week. If they only appear behind the ^ arrow, drag them onto the taskbar."),
+        "settings.trayStyle.twoNumbers.hint": ("Zwei Symbole: links 5 Stunden (türkis), rechts Woche (lila). LimitGlance stellt sie auf „immer in der Taskleiste anzeigen“. Stehen sie trotzdem nur hinter dem Pfeil ^, zieh sie mit der Maus in die Taskleiste.", "Two icons: left 5 hours (teal), right week (purple). LimitGlance sets them to always show on the taskbar. If they still only appear behind the ^ arrow, drag them onto the taskbar."),
         "settings.trayStyle.number": ("Prozentzahl (5 Std.)", "Percentage (5h)"),
         "settings.colors": ("Farben", "Colors"),
         "colors.session": ("5-Stunden-Fenster", "5-hour window"),
@@ -150,6 +150,7 @@ public enum L10n {
         // Nur Apple
         "widget.signInFirst": ("In der App anmelden", "Sign in in the app"),
         "widget.description": ("Zeigt 5-Stunden-Fenster und Wochenlimit.", "Shows your 5-hour window and weekly limit."),
+        "menubar.style.twoNumbers": ("Zwei Prozentzahlen (5 Std. und Woche)", "Two percentages (5h and week)"),
         "menubar.style.barsAndPercent": ("Balken und Prozent", "Bars and percentage"),
         "menubar.style.bars": ("Nur Balken", "Bars only"),
         "menubar.style.percent": ("Nur Prozent", "Percentage only"),
@@ -160,7 +161,7 @@ public enum L10n {
     /// Schlüssel, die nur in der Apple-Version vorkommen (für den Vergleichstest).
     public static let appleOnlyKeys: Set<String> = [
         "widget.signInFirst", "widget.description",
-        "menubar.style.barsAndPercent", "menubar.style.bars", "menubar.style.percent", "settings.widgetHint",
+        "menubar.style.twoNumbers", "menubar.style.barsAndPercent", "menubar.style.bars", "menubar.style.percent", "settings.widgetHint",
     ]
 
     public static var allKeys: [String] { Array(table.keys) }

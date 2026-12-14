@@ -25,6 +25,7 @@ struct MacSettingsView: View {
                     ForEach(intervals, id: \.self) { Text(L10n.t("settings.interval.minutes", $0)).tag($0) }
                 }
                 Picker(L10n.t("settings.trayStyle"), selection: $store.settings.menuBarStyle) {
+                    Text(L10n.t("menubar.style.twoNumbers")).tag(AppSettings.MenuBarStyle.twoNumbers)
                     Text(L10n.t("menubar.style.barsAndPercent")).tag(AppSettings.MenuBarStyle.barsAndPercent)
                     Text(L10n.t("menubar.style.bars")).tag(AppSettings.MenuBarStyle.bars)
                     Text(L10n.t("menubar.style.percent")).tag(AppSettings.MenuBarStyle.percent)

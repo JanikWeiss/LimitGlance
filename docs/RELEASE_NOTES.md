@@ -1,5 +1,11 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.3
+
+- **Windows:** Die beiden Zahlen stehen jetzt direkt in der Taskleiste statt hinter dem Pfeil ^, links 5 Stunden, rechts Woche.
+- **Windows:** Das Popup geht flüssiger auf (es wird nicht mehr das ganze Fenster verschoben, sondern nur der Inhalt sanft eingeblendet), und die App startet schneller (vorkompiliert).
+- **Mac:** Neuer Standard in der Menüleiste: beide Prozentzahlen nebeneinander (links 5 Stunden, rechts Woche), jeweils mit einem dünnen Farbbalken darunter. Die alten Stile gibt es weiter in den Einstellungen.
+
 ### Neu in 0.2.2
 
 - **Windows:** Nach der Anmeldung kam „claude.ai verlangt gerade eine Browser-Prüfung“ und es wurden keine Zahlen geladen. Die Windows-App fragt claude.ai jetzt über den eingebauten Edge-Browser, in dem du dich angemeldet hast, genau wie die Seite „Einstellungen > Nutzung“ selbst. Nichts wird umgangen oder vorgetäuscht.

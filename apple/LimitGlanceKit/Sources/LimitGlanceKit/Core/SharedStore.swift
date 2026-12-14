@@ -3,11 +3,11 @@ import Foundation
 /// Einstellungen der Apps (Mac und iPhone).
 public struct AppSettings: Codable, Hashable, Sendable {
     public enum MenuBarStyle: String, Codable, CaseIterable, Sendable {
-        case barsAndPercent, bars, percent
+        case twoNumbers, barsAndPercent, bars, percent
     }
 
     public var intervalMinutes: Int = 5
-    public var menuBarStyle: MenuBarStyle = .barsAndPercent
+    public var menuBarStyle: MenuBarStyle = .twoNumbers
     public var notifySession = true
     public var notifyWeekly = true
     public var notifyReset = true
