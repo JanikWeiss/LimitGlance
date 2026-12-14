@@ -1,5 +1,9 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.2
+
+- **Windows:** Nach der Anmeldung kam „claude.ai verlangt gerade eine Browser-Prüfung“ und es wurden keine Zahlen geladen. Die Windows-App fragt claude.ai jetzt über den eingebauten Edge-Browser, in dem du dich angemeldet hast, genau wie die Seite „Einstellungen > Nutzung“ selbst. Nichts wird umgangen oder vorgetäuscht.
+
 ### Neu in 0.2.1
 
 - **Windows:** Absturz kurz nach dem Start behoben (das Taskleisten-Symbol hatte ein Bildformat, das Windows-seitig nicht verarbeitet wurde). Betraf alle, die 0.2.0 auf Windows gestartet haben.

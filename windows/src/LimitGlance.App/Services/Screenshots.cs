@@ -42,6 +42,21 @@ public static class Screenshots
         Console.WriteLine("Tray-Test ok");
     }
 
+    /// <summary>
+    /// Prüft den Abrufweg über den unsichtbaren Browser: Eine Anfrage ohne gültige Anmeldung muss eine echte
+    /// Antwort von claude.ai liefern (z. B. 401/403), nicht hängen bleiben.
+    /// </summary>
+    private static async Task TransportSmokeTestAsync()
+    {
+        var transport = new WebViewTransport();
+        var r = await transport.GetAsync(ClaudeWebClient.BaseUrl + "/api/organizations",
+            new Credentials { SessionKey = "sk-ant-sid01-selftest" }, CancellationToken.None);
+        Console.WriteLine($"Browser-Abruf: HTTP {r.Status}, {r.Body.Length} Zeichen");
+        Log.Info($"Selbsttest Browser-Abruf: HTTP {r.Status}, {r.Body.Length} Zeichen");
+        if (r.Status == 0) throw new InvalidOperationException("Browser-Abruf ohne Antwort: " + r.Body);
+        await transport.ClearAsync();
+    }
+
     public static async Task RunAsync(string dir)
     {
         Directory.CreateDirectory(dir);
@@ -52,6 +67,7 @@ public static class Screenshots
         var log = new List<string>();
         var service = new UsageService(new AppSettings());
         await TraySmokeTestAsync(service);
+        await TransportSmokeTestAsync();
 
         foreach (var dark in new[] { false, true })
         {

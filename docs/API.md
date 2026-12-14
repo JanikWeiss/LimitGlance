@@ -82,6 +82,10 @@ Die Testdaten in [`fixtures/`](../fixtures) mit den erwarteten Ergebnissen in `e
 
 Standard-Intervall: alle 5 Minuten (einstellbar 5, 10, 15 oder 30, nie öfter als alle 5 Minuten, auch nicht im Widget). Nach Fehlern wächst der Abstand bis 30 Minuten, bei Drosselung (429) gilt `Retry-After` bis 2 Stunden. Zusätzlich 20 Sekunden nach jedem Reset und beim Aufwachen aus dem Ruhezustand. Countdown und Zeitmarke werden lokal berechnet, dafür ist keine Anfrage nötig.
 
+## Windows: Abruf über den eingebauten Browser
+
+Unter Windows lässt claude.ai Anfragen eines normalen .NET-HTTP-Clients meist nicht durch (Cloudflare erkennt, dass es kein Browser ist). Die Windows-App schickt die Anfragen deshalb über ein unsichtbares Edge-Fenster (WebView2) mit demselben Browserprofil wie das Anmeldefenster: Sie öffnet einmal `https://claude.ai/robots.txt` und ruft von dort per `fetch()` die Adressen oben ab, mit den Cookies des Browsers. Das ist derselbe Weg, auf dem `claude.ai/settings/usage` seine Daten lädt. Es werden keine Prüfungen gelöst, keine Kopfzeilen gefälscht und keine Seiten automatisch bedient. Mac und iPhone fragen weiterhin direkt (URLSession).
+
 ## Andere Wege, die wir bewusst nicht nutzen
 
 - **`api.anthropic.com/api/oauth/usage` mit dem Claude-Code-Token:** funktioniert bei Team-Konten oft nicht (403), wird stark gedrosselt, und die Verbraucher-AGB untersagen seit Februar 2026, Pro/Max-OAuth-Tokens in fremden Tools zu verwenden.

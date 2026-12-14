@@ -10,6 +10,7 @@ namespace LimitGlance.App.Services;
 public sealed class UsageService
 {
     private readonly ClaudeWebClient _client;
+    private readonly WebViewTransport _transport = new();
     private readonly RefreshPolicy _policy = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _loopCts;
@@ -31,7 +32,7 @@ public sealed class UsageService
         Settings = settings;
         Credentials = Storage.LoadCredentials();
         Snapshot = Credentials is null ? null : Storage.LoadSnapshot();
-        _client = new ClaudeWebClient();
+        _client = new ClaudeWebClient(transport: _transport);
         ApplySettings();
         Notifications.Restore(settings.SentNotificationKeys);
     }
@@ -167,6 +168,7 @@ public sealed class UsageService
         Snapshot = null;
         LastError = null;
         Storage.SaveCredentials(null);
+        _ = _transport.ClearAsync();
         // Browserdaten des Login-Fensters löschen, damit die nächste Anmeldung frisch beginnt.
         try { if (System.IO.Directory.Exists(Storage.WebViewFolder)) System.IO.Directory.Delete(Storage.WebViewFolder, true); }
         catch { /* wird ggf. noch benutzt; beim nächsten Login egal */ }
