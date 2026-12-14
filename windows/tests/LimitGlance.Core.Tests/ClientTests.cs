@@ -100,6 +100,41 @@ public class ClientTests
         Assert.Equal(UsageErrorKind.Cloudflare, e.Kind);
     }
 
+    private sealed class FakeTransport(Func<string, TransportResponse> respond) : IRequestTransport
+    {
+        public List<string> Urls { get; } = new();
+        public Task<TransportResponse> GetAsync(string url, Credentials creds, CancellationToken ct)
+        {
+            Urls.Add(url);
+            return Task.FromResult(respond(url));
+        }
+    }
+
+    [Fact]
+    public async Task TransportIsUsedInsteadOfHttp()
+    {
+        var t = new FakeTransport(url => url.Contains("/usage")
+            ? new TransportResponse(200, Fixture("pro_basic"))
+            : new TransportResponse(200, "{}"));
+        var client = new ClaudeWebClient(new FakeHandler(), t);
+        var snap = await client.FetchSnapshotAsync(new Credentials { SessionKey = "x", OrganizationId = "o" });
+        Assert.Equal(42, snap.Session!.Percent);
+        Assert.Contains("https://claude.ai/api/organizations/o/usage?cedar_ember=1", t.Urls);
+    }
+
+    [Fact]
+    public async Task TransportErrorsAreClassified()
+    {
+        var creds = new Credentials { SessionKey = "x", OrganizationId = "o" };
+        var noAnswer = new ClaudeWebClient(new FakeHandler(), new FakeTransport(_ => new TransportResponse(0, "timeout")));
+        Assert.Equal(UsageErrorKind.Network, (await Assert.ThrowsAsync<UsageException>(() => noAnswer.FetchSnapshotAsync(creds))).Kind);
+
+        var limited = new ClaudeWebClient(new FakeHandler(), new FakeTransport(_ => new TransportResponse(429, "{}", TimeSpan.FromSeconds(90))));
+        var e = await Assert.ThrowsAsync<UsageException>(() => limited.FetchSnapshotAsync(creds));
+        Assert.Equal(UsageErrorKind.RateLimited, e.Kind);
+        Assert.Equal(TimeSpan.FromSeconds(90), e.RetryAfter);
+    }
+
     [Fact]
     public async Task RateLimitCarriesRetryAfter()
     {

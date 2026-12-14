@@ -14,13 +14,15 @@ public sealed class ClaudeWebClient
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
 
     private readonly HttpClient _http;
+    private readonly IRequestTransport? _transport;
     private readonly HashSet<string> _resetsQueryRejected = new();
 
     /// <summary>Zusatzparameter, mit dem claude.ai die gutgeschriebenen Resets mitliefert (Block "cedar_ember").</summary>
     public const string ResetsQuery = "cedar_ember=1";
 
-    public ClaudeWebClient(HttpMessageHandler? handler = null)
+    public ClaudeWebClient(HttpMessageHandler? handler = null, IRequestTransport? transport = null)
     {
+        _transport = transport;
         handler ??= new SocketsHttpHandler
         {
             UseCookies = false, // Cookies setzen wir selbst, damit sie zu den gespeicherten Anmeldedaten passen.
@@ -180,6 +182,15 @@ public sealed class ClaudeWebClient
         if (!creds.IsValid) throw new UsageException(UsageErrorKind.NotSignedIn);
         var url = BaseUrl + path;
 
+        if (_transport is not null)
+        {
+            var r = await _transport.GetAsync(url, creds, ct).ConfigureAwait(false);
+            if (r.Status == 0) throw new UsageException(UsageErrorKind.Network, r.Body);
+            var err = Classify(r.Status, r.Body, r.RetryAfter);
+            if (err is null) return r.Body;
+            throw err;
+        }
+
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         ApplyBrowserHeaders(req, creds);
 
@@ -211,7 +222,11 @@ public sealed class ClaudeWebClient
     }
 
     /// <summary>Ordnet eine HTTP-Antwort einem Fehler zu, oder null bei Erfolg.</summary>
-    public static UsageException? Classify(int status, string body, RetryConditionHeaderValue? retryAfter)
+    public static UsageException? Classify(int status, string body, RetryConditionHeaderValue? retryAfter) =>
+        Classify(status, body, retryAfter?.Delta ?? (retryAfter?.Date is { } d ? d - DateTimeOffset.UtcNow : null));
+
+    /// <summary>Ordnet eine HTTP-Antwort einem Fehler zu, oder null bei Erfolg.</summary>
+    public static UsageException? Classify(int status, string body, TimeSpan? retryAfter)
     {
         var looksLikeHtml = body.Contains("<!DOCTYPE html", StringComparison.OrdinalIgnoreCase)
                             || body.Contains("<html", StringComparison.OrdinalIgnoreCase);
@@ -219,8 +234,7 @@ public sealed class ClaudeWebClient
             return looksLikeHtml ? new UsageException(UsageErrorKind.Cloudflare, statusCode: status) : null;
         if (status == 429)
         {
-            TimeSpan? wait = retryAfter?.Delta ?? (retryAfter?.Date is { } d ? d - DateTimeOffset.UtcNow : null);
-            return new UsageException(UsageErrorKind.RateLimited, statusCode: status, retryAfter: wait);
+            return new UsageException(UsageErrorKind.RateLimited, statusCode: status, retryAfter: retryAfter);
         }
         if (looksLikeHtml && status is 403 or 503)
             return new UsageException(UsageErrorKind.Cloudflare, statusCode: status);
