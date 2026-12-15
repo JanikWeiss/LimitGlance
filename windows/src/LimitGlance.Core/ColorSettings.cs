@@ -20,7 +20,7 @@ public sealed class ColorSettings
 
     public bool IsDefault => Session == DefaultSession && Weekly == DefaultWeekly && Warning == DefaultWarning && Critical == DefaultCritical;
 
-    /// <summary>Fertige Vorschläge (gleich wie auf Mac/iPhone).</summary>
+    /// <summary>Fertige Vorschläge (gleich wie auf dem Mac).</summary>
     public static readonly string[] Presets =
     {
         "#2BB0A6", "#6E6AF0", "#3B82F6", "#22C55E", "#EAB308", "#F97316", "#EC4899", "#A855F7", "#64748B", "#F5A524", "#EF4444",
