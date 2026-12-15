@@ -128,7 +128,7 @@ public enum L10n {
         "colors.warning": ("Warnung (ab 75 %)", "Warning (from 75 %)"),
         "colors.critical": ("Kritisch (ab 90 %)", "Critical (from 90 %)"),
         "colors.reset": ("Standardfarben wiederherstellen", "Restore default colors"),
-        "colors.footer": ("Gilt für Übersicht, Symbol und Widget.", "Used in the overview, the icon and the widget."),
+        "colors.footer": ("Gilt für Übersicht und Symbol.", "Used in the overview and the icon."),
         "colors.footer.windows": ("Gilt für die Übersicht und die Symbole in der Taskleiste.", "Used in the overview and the taskbar icons."),
         "colors.custom": ("Eigene Farbe …", "Custom color …"),
         "colors.picker.title": ("Farbe wählen: {0}", "Choose color: {0}"),

@@ -52,13 +52,6 @@
 
 **Updates:** Die App sucht nicht selbst nach neuen Versionen (sie spricht nur mit claude.ai). Wer benachrichtigt werden möchte: oben auf dieser Seite **Watch → Custom → Releases** anklicken.
 
-<details>
-<summary>iPhone und Widget (für Bastler, ohne Support)</summary>
-
-Im Code steckt auch eine iPhone-App mit Widget für Home- und Sperrbildschirm. Es gibt sie nicht im App Store und keine fertige Datei. Wer einen Mac mit Xcode hat, kann sie selbst bauen und aufspielen, am einfachsten mit [Claude Code](https://claude.com/claude-code): [Anleitung mit Start-Prompt](docs/IPHONE.md). Mit kostenloser Apple-ID läuft die App jeweils 7 Tage.
-
-</details>
-
 ## Datenschutz
 
 - Anmeldung direkt bei claude.ai in einem eingebetteten Browserfenster. **Dein Passwort sieht die App nie**, sie übernimmt nur das Sitzungs-Cookie.
@@ -68,7 +61,7 @@ Im Code steckt auch eine iPhone-App mit Widget für Home- und Sperrbildschirm. E
 ## Aufbau
 
 ```
-apple/      Swift: LimitGlanceKit (gemeinsame Logik + Oberfläche), Mac-App, iPhone-App und Widget (zum Selbstbauen)
+apple/      Swift: LimitGlanceKit (Logik + Oberfläche) und die Mac-Menüleisten-App
 windows/    C#/.NET 10: Core-Bibliothek mit Tests, WPF-Tray-App mit WebView2
 fixtures/   gemeinsame Testdaten für beide Sprachen
 docs/       Anleitungen und Beschreibung der Datenquelle
@@ -94,7 +87,6 @@ Die Datenquelle und viele Details stammen aus den Erfahrungen von [Usage4Claude]
 
 - **Mac / Windows:** download from [Releases](https://github.com/JanikWeiss/LimitGlance/releases/latest). The apps are not paid-signed, so macOS/Windows will warn on first launch. In short: on macOS open *System Settings › Privacy & Security* and click *Open Anyway*; on Windows click *More info › Run anyway* ([Mac](docs/MAC.md), [Windows](docs/WINDOWS.md), German).
 - **Updates:** the app does not check for updates itself. Click **Watch › Custom › Releases** at the top of this page to get notified.
-- **iPhone (DIY, unsupported):** the code also contains an iPhone app with widgets. It is not on the App Store and there is no ready-made download; you can build it yourself with a Mac and Xcode, see [docs/IPHONE.md](docs/IPHONE.md).
 - **Privacy:** sign-in happens on claude.ai inside an embedded browser; the app only keeps the session cookie, stores it locally and talks to nothing but claude.ai.
 - **Plans:** Pro, Max, Team (admin must enable the member usage dashboard), Enterprise. Usage-based Enterprise plans have no 5-hour/weekly limits; the app says so.
 
