@@ -105,7 +105,7 @@ public static class Screenshots
     public static async Task RunAsync(string dir)
     {
         Directory.CreateDirectory(dir);
-        // Sprache wie bei Janik: Deutsch (mit --lang en auf Englisch)
+        // Standardsprache der Vorschaubilder: Deutsch (mit --lang en auf Englisch)
         var args = Environment.GetCommandLineArgs();
         var langIndex = Array.IndexOf(args, "--lang");
         Strings.OverrideGerman(!(langIndex >= 0 && langIndex + 1 < args.Length && args[langIndex + 1] == "en"));

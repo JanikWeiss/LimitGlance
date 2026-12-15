@@ -79,7 +79,7 @@ public class FixtureTests
     public void ParsesOrganizations()
     {
         var orgs = UsageParser.ParseOrganizations("""
-            [{"id":1,"uuid":"a-1","name":"Janik","capabilities":["chat","claude_pro"]},
+            [{"id":1,"uuid":"a-1","name":"Beispiel","capabilities":["chat","claude_pro"]},
              {"id":2,"uuid":"b-2","name":"Firma GmbH","capabilities":["chat","raven"]},
              {"id":3,"name":"kaputt"}]
             """);
