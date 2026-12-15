@@ -1,4 +1,4 @@
-# Erzeugt das Xcode-Projekt, führt die Swift-Tests aus und baut Mac- und iPhone-App ohne Signatur.
+# Erzeugt das Xcode-Projekt, führt die Swift-Tests aus und baut die Mac-App ohne Signatur.
 # macOS-Runner sind teuer (zählen 10-fach), deshalb nur bei Änderungen unter apple/ oder per Hand.
 name: Apple
 
@@ -38,12 +38,6 @@ jobs:
           cd apple
           xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlanceMac -configuration Debug \
             -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO -quiet build
-
-      - name: iPhone-App und Widget bauen (Simulator)
-        run: |
-          cd apple
-          xcodebuild -project LimitGlance.xcodeproj -scheme LimitGlance -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
 
       - name: Erzeugtes Xcode-Projekt ins Repo übernehmen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -125,7 +125,7 @@ public struct WebViewContainer: UIViewRepresentable {
 }
 #endif
 
-/// Das komplette Anmeldefenster (Mac) bzw. -blatt (iPhone).
+/// Das komplette Anmeldefenster.
 public struct LoginView: View {
     @StateObject private var model: WebLoginModel
     @State private var showManual = false

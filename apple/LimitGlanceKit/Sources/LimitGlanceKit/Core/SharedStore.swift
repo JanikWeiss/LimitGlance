@@ -1,6 +1,6 @@
 import Foundation
 
-/// Einstellungen der Apps (Mac und iPhone).
+/// Einstellungen der App.
 public struct AppSettings: Codable, Hashable, Sendable {
     public enum MenuBarStyle: String, Codable, CaseIterable, Sendable {
         case twoNumbers, barsAndPercent, bars, percent

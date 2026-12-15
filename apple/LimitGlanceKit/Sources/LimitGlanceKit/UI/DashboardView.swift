@@ -143,7 +143,7 @@ public struct ResetsCard: View {
 }
 
 /// Der komplette Inhalt: Limits, Modelle, Zusatznutzung, Hinweise, Fehler.
-/// Wird im Menüleisten-Popover (Mac) und auf dem Hauptbildschirm (iPhone) verwendet.
+/// Wird im Menüleisten-Popover verwendet.
 public struct DashboardView: View {
     @ObservedObject var store: UsageStore
     var onSignIn: () -> Void
