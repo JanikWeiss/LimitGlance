@@ -31,7 +31,7 @@ Es öffnet sich ein Fenster mit der Anmeldeseite von claude.ai.
 - **Immer sichtbar:** LimitGlance stellt seine beiden Symbole beim ersten Start auf „immer in der Taskleiste anzeigen“ (links 5 Stunden, rechts Woche). Stehen sie trotzdem nur hinter dem kleinen Pfeil **^**, zieh sie mit der Maus aus dem Pfeil-Menü in die Taskleiste oder schalte sie unter **Einstellungen → Personalisierung → Taskleiste → Andere Symbole der Taskleiste** ein. Wichtig: Windows merkt sich das je Speicherort der EXE. Ersetze bei Updates also die alte Datei, statt die neue woanders abzulegen.
   (Windows 11: Einstellungen → Personalisierung → Taskleiste → *Andere Taskleistensymbole* → LimitGlance **Ein**.)
 - **Linksklick** öffnet die Übersicht, **Rechtsklick** das Menü (Aktualisieren, Einstellungen, Beenden).
-- Über das **Zahnrad** in der Übersicht: Autostart, Aktualisierungsintervall, Symbol-Darstellung (zwei Prozentzahlen, zwei Balken in einem Symbol oder nur die 5-Stunden-Zahl), eigene Farben, Benachrichtigungen, Organisation, Abmelden.
+- Über das **Zahnrad** in der Übersicht: Autostart, Aktualisierungsintervall, Symbol-Darstellung (zwei Prozentzahlen, zwei Balken in einem Symbol oder nur die 5-Stunden-Zahl), eigene Farben (Vorschläge oder frei über Farbrad und Hex-Code), Benachrichtigungen, Organisation, Abmelden.
 - Wenn du mit der Maus über dem Symbol bleibst, siehst du die Werte auch als Text.
 
 ## Updates

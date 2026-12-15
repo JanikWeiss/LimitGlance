@@ -13,7 +13,7 @@
     <AssemblyName>LimitGlance</AssemblyName>
     <ApplicationIcon>Assets\LimitGlance.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.2.5</Version>
+    <Version>0.2.6</Version>
     <Product>LimitGlance</Product>
     <Description>Inoffizielle Anzeige der Claude-Nutzungslimits</Description>
     <Copyright>MIT License</Copyright>
