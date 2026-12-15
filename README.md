@@ -4,11 +4,15 @@
 
 # LimitGlance
 
-**Deine Claude-Limits auf einen Blick – in der Mac-Menüleiste, unten rechts in der Windows-Taskleiste und als iPhone-Widget.**
+**Deine Claude-Limits auf einen Blick: in der Mac-Menüleiste und unten rechts in der Windows-Taskleiste.**
 
 5-Stunden-Fenster · Wochenlimit · Modell-Limits · Reset-Countdown · Zusatznutzung
 
-[Download](https://github.com/JanikWeiss/LimitGlance/releases/latest) · [Mac](docs/MAC.md) · [Windows](docs/WINDOWS.md) · [iPhone](docs/IPHONE.md) · [English](#english)
+[Download](https://github.com/JanikWeiss/LimitGlance/releases/latest) · [Mac](docs/MAC.md) · [Windows](docs/WINDOWS.md) · [English](#english)
+
+<br>
+
+<img src="docs/screenshots/mac-scene-normal-dark.png" width="49%" alt="LimitGlance auf dem Mac: Menüleiste mit beiden Prozentzahlen und geöffnete Übersicht"> <img src="docs/screenshots/windows-scene-normal-dark.png" width="49%" alt="LimitGlance unter Windows: zwei Zahlen in der Taskleiste und geöffnetes Popup">
 
 </div>
 
@@ -45,18 +49,26 @@
 |---|---|
 | **Mac** (macOS 13+) | `LimitGlance-mac.dmg` aus den [Releases](https://github.com/JanikWeiss/LimitGlance/releases/latest) laden → [Anleitung](docs/MAC.md) |
 | **Windows** (10/11) | `LimitGlance-windows-x64.exe` aus den [Releases](https://github.com/JanikWeiss/LimitGlance/releases/latest) laden, starten → [Anleitung](docs/WINDOWS.md) |
-| **iPhone** (iOS 17+) | Nicht im App Store. Mit einem Mac und Xcode selbst bauen – am einfachsten lässt du das [Claude Code](https://claude.com/claude-code) erledigen → [Anleitung mit Start-Prompt](docs/IPHONE.md) |
+
+**Updates:** Die App sucht nicht selbst nach neuen Versionen (sie spricht nur mit claude.ai). Wer benachrichtigt werden möchte: oben auf dieser Seite **Watch → Custom → Releases** anklicken.
+
+<details>
+<summary>iPhone und Widget (für Bastler, ohne Support)</summary>
+
+Im Code steckt auch eine iPhone-App mit Widget für Home- und Sperrbildschirm. Es gibt sie nicht im App Store und keine fertige Datei. Wer einen Mac mit Xcode hat, kann sie selbst bauen und aufspielen, am einfachsten mit [Claude Code](https://claude.com/claude-code): [Anleitung mit Start-Prompt](docs/IPHONE.md). Mit kostenloser Apple-ID läuft die App jeweils 7 Tage.
+
+</details>
 
 ## Datenschutz
 
 - Anmeldung direkt bei claude.ai in einem eingebetteten Browserfenster. **Dein Passwort sieht die App nie**, sie übernimmt nur das Sitzungs-Cookie.
-- Alles bleibt auf deinem Gerät (Mac und iPhone: im Schlüsselbund, Windows: mit DPAPI verschlüsselt). Die App spricht **nur mit claude.ai** – keine eigenen Server, keine Statistiken, kein Tracking.
+- Alles bleibt auf deinem Gerät (Mac: im Schlüsselbund, Windows: mit DPAPI verschlüsselt). Die App spricht **nur mit claude.ai** – keine eigenen Server, keine Statistiken, kein Tracking.
 - Abfragen sparsam: höchstens alle 5 Minuten, bei Fehlern seltener. Details: [docs/API.md](docs/API.md)
 
 ## Aufbau
 
 ```
-apple/      Swift: LimitGlanceKit (gemeinsame Logik + Oberfläche), Mac-App, iPhone-App, Widget
+apple/      Swift: LimitGlanceKit (gemeinsame Logik + Oberfläche), Mac-App, iPhone-App und Widget (zum Selbstbauen)
 windows/    C#/.NET 10: Core-Bibliothek mit Tests, WPF-Tray-App mit WebView2
 fixtures/   gemeinsame Testdaten für beide Sprachen
 docs/       Anleitungen und Beschreibung der Datenquelle
@@ -76,12 +88,13 @@ Die Datenquelle und viele Details stammen aus den Erfahrungen von [Usage4Claude]
 
 ## English
 
-**LimitGlance shows your Claude usage limits at a glance** – in the macOS menu bar, the Windows notification area and as an iPhone widget: 5-hour window, weekly limit, per-model limits, live reset countdown, extra usage, notifications.
+**LimitGlance shows your Claude usage limits at a glance** – in the macOS menu bar and the Windows notification area: 5-hour window, weekly limit, per-model limits, live reset countdown, extra usage, notifications.
 
 **Unofficial.** Not affiliated with, endorsed or reviewed by Anthropic. It reads the same data claude.ai shows under *Settings → Usage*; that interface is undocumented and may change at any time. **Use at your own risk:** Anthropic's [consumer terms](https://www.anthropic.com/legal/consumer-terms) prohibit accessing claude.ai through automated means unless explicitly permitted, and LimitGlance polls automatically.
 
-- **Mac / Windows:** download from [Releases](https://github.com/JanikWeiss/LimitGlance/releases/latest). The apps are not paid-signed, so macOS/Windows will warn on first launch In short: on macOS open *System Settings › Privacy & Security* and click *Open Anyway*; on Windows click *More info › Run anyway* ([Mac](docs/MAC.md), [Windows](docs/WINDOWS.md), German).
-- **iPhone:** not on the App Store. Build it yourself with a Mac and Xcode; the easiest way is to let Claude Code do it – see [docs/IPHONE.md](docs/IPHONE.md) for a copy-paste prompt.
+- **Mac / Windows:** download from [Releases](https://github.com/JanikWeiss/LimitGlance/releases/latest). The apps are not paid-signed, so macOS/Windows will warn on first launch. In short: on macOS open *System Settings › Privacy & Security* and click *Open Anyway*; on Windows click *More info › Run anyway* ([Mac](docs/MAC.md), [Windows](docs/WINDOWS.md), German).
+- **Updates:** the app does not check for updates itself. Click **Watch › Custom › Releases** at the top of this page to get notified.
+- **iPhone (DIY, unsupported):** the code also contains an iPhone app with widgets. It is not on the App Store and there is no ready-made download; you can build it yourself with a Mac and Xcode, see [docs/IPHONE.md](docs/IPHONE.md).
 - **Privacy:** sign-in happens on claude.ai inside an embedded browser; the app only keeps the session cookie, stores it locally and talks to nothing but claude.ai.
 - **Plans:** Pro, Max, Team (admin must enable the member usage dashboard), Enterprise. Usage-based Enterprise plans have no 5-hour/weekly limits; the app says so.
 
