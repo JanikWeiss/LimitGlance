@@ -162,7 +162,8 @@ enum MacScreenshots {
 
             // Unser Symbol, hervorgehoben wie bei geöffnetem Menü
             let snap = scenario.snapshot(now: Date())
-            let icon = MenuBarIcon.make(snapshot: snap, style: .barsAndPercent, signedIn: true, hasError: false)
+            // Standard-Stil der App (zwei Zahlen), damit das Bild zeigt, was man nach der Installation sieht.
+            let icon = MenuBarIcon.make(snapshot: snap, style: AppSettings().menuBarStyle, signedIn: true, hasError: false)
             x -= icon.size.width + 22
             let highlight = NSRect(x: x - 6, y: bar.minY + 3, width: icon.size.width + 12, height: menuBarHeight - 6)
             NSColor.labelColor.withAlphaComponent(0.15).setFill()

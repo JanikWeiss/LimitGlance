@@ -1,0 +1,35 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie erwartet. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! **Bitte niemals Anmeldedaten posten** (Cookie `sessionKey`, beginnt mit `sk-ant-sid`).
+        Thanks for reporting! **Never post credentials** (the `sessionKey` cookie, starting with `sk-ant-sid`).
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Gerät / Platform
+      options: [Mac, Windows, iPhone (selbst gebaut / self-built)]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LimitGlance-Version und System / version and OS
+      placeholder: z. B. 0.2.6, Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: plan
+    attributes:
+      label: Claude-Plan / plan
+      options: [Pro, Max, Team, Enterprise, weiß nicht / don't know]
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert, was hast du erwartet? / What happened, what did you expect?
+      description: Fehlermeldung oder Bildschirmfoto helfen sehr (Namen und E-Mail gern schwärzen).
+    validations:
+      required: true
