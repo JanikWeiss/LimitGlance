@@ -7,98 +7,30 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0556F575F4E3A9249F8B405E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC92753F15EB28CBBAD6A655 /* SettingsView.swift */; };
-		10D6FE2DD2ACDF399D1485C5 /* LimitGlanceKit in Frameworks */ = {isa = PBXBuildFile; productRef = C2FF0117563F195045BCA8E8 /* LimitGlanceKit */; };
-		2E6BC288522990DAA2565A65 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E2F58398B2CB2E755EC0A05 /* WidgetKit.framework */; };
 		3904AA728AB24DCF0F6AA972 /* LimitGlanceMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0499495D3BE43D6BC262A02 /* LimitGlanceMacApp.swift */; };
-		628BCC8DBC3C3FF1A8AA381C /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C611BD4A1E06D74206A1E1CB /* SwiftUI.framework */; };
 		779258C8CF090DF601B4A3F4 /* MacSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E281D5F0F09774177CD238D1 /* MacSettingsView.swift */; };
 		7B9B8A420ECC71C1DD815F72 /* MenuBarIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B9906FF480A847DA980927 /* MenuBarIcon.swift */; };
-		9690CBA1B3C163F9BE7D1965 /* UsageWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B574F13A9BF4A43341DF326E /* UsageWidgetView.swift */; };
-		99E90C4DEBA577040A6D8ECF /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC00E3D9D123FF9F5F762B5 /* DemoMode.swift */; };
-		9E193450AEBE13A38EDB43CD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F02F2DCACD2C373C399A1A6 /* RootView.swift */; };
 		BEFE98DBA46BD4902F008966 /* WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE233B930D1B2DE83E5967C /* WindowManager.swift */; };
-		C3240784A01992981F9B9B27 /* LimitGlanceKit in Frameworks */ = {isa = PBXBuildFile; productRef = EC69780967D9A6CF51BFD6E4 /* LimitGlanceKit */; };
 		C3C21D78EE3608368DC6A63B /* MacScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCE5ACE8C8103947C77C763 /* MacScreenshots.swift */; };
-		CE3F0865839C90B71304FD91 /* LimitGlanceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D7ADE1348C9EA7132AD87BA /* LimitGlanceWidget.swift */; };
-		D1CF5E03CBA69DA4B4E15525 /* LimitGlanceiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CF51F44F6699C39678B7C2C /* LimitGlanceiOSApp.swift */; };
 		DEF9809D4E1AD8AFDEC60E1A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8941AF54711499E45FCEF20A /* Assets.xcassets */; };
-		E6377AB0B4B128199383B21A /* LimitGlanceWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E0F7174DFA6C04A87332F2D9 /* LimitGlanceWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		F09A18175E60377F2772D96E /* LimitGlanceKit in Frameworks */ = {isa = PBXBuildFile; productRef = E8BBEA0B5B0CB1667EBE7431 /* LimitGlanceKit */; };
-		F1C9502DE4A6588D7673F8F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8941AF54711499E45FCEF20A /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		0A7DFFABB1136780B2A7A4B6 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = F5F9E71957B8013BF30B80C7 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 7A089FB50766D3F22604EE5D;
-			remoteInfo = LimitGlanceWidget;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		637580E8A803207E499F8529 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				E6377AB0B4B128199383B21A /* LimitGlanceWidget.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
-		08EBEF04EDDF7DE73C4E1BDF /* LimitGlanceWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LimitGlanceWidget.entitlements; sourceTree = "<group>"; };
 		0BCE5ACE8C8103947C77C763 /* MacScreenshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreenshots.swift; sourceTree = "<group>"; };
 		2BB5D15AFAF2E7400ED7EC05 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
-		4F02F2DCACD2C373C399A1A6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		538218AD566583E0A2DC7B24 /* LimitGlanceKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LimitGlanceKit; path = LimitGlanceKit; sourceTree = SOURCE_ROOT; };
 		7EE233B930D1B2DE83E5967C /* WindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManager.swift; sourceTree = "<group>"; };
 		82304CB44314EAD8FAE4B1D0 /* LimitGlance.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LimitGlance.entitlements; sourceTree = "<group>"; };
 		8941AF54711499E45FCEF20A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8A09ED7E8076485670793E58 /* LimitGlanceMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LimitGlanceMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		8CF51F44F6699C39678B7C2C /* LimitGlanceiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitGlanceiOSApp.swift; sourceTree = "<group>"; };
-		8E2F58398B2CB2E755EC0A05 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
-		9D7ADE1348C9EA7132AD87BA /* LimitGlanceWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitGlanceWidget.swift; sourceTree = "<group>"; };
-		9DDC5BD60D728BBAF1D0768D /* LimitGlance.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LimitGlance.entitlements; sourceTree = "<group>"; };
 		A0499495D3BE43D6BC262A02 /* LimitGlanceMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitGlanceMacApp.swift; sourceTree = "<group>"; };
-		B09B3AC24C6D4D09A903B85F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B1F529B211E17901D0D23B56 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		B574F13A9BF4A43341DF326E /* UsageWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageWidgetView.swift; sourceTree = "<group>"; };
-		BDC00E3D9D123FF9F5F762B5 /* DemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoMode.swift; sourceTree = "<group>"; };
-		C611BD4A1E06D74206A1E1CB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		CC92753F15EB28CBBAD6A655 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		D0B9906FF480A847DA980927 /* MenuBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIcon.swift; sourceTree = "<group>"; };
-		D8C4500EDB72A7FF91DC0627 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		E0F7174DFA6C04A87332F2D9 /* LimitGlanceWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LimitGlanceWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E281D5F0F09774177CD238D1 /* MacSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSettingsView.swift; sourceTree = "<group>"; };
-		E9A48EDED45FB37B6FC56D4F /* LimitGlance.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LimitGlance.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		74C920EFE53126DF8BF4B4DF /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				10D6FE2DD2ACDF399D1485C5 /* LimitGlanceKit in Frameworks */,
-				2E6BC288522990DAA2565A65 /* WidgetKit.framework in Frameworks */,
-				628BCC8DBC3C3FF1A8AA381C /* SwiftUI.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		784F897B87069766DADE2613 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				C3240784A01992981F9B9B27 /* LimitGlanceKit in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		BD820F71094BDA903E8E1401 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -121,9 +53,7 @@
 		1CC27EE5AFD55C5C31C0D19B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				E9A48EDED45FB37B6FC56D4F /* LimitGlance.app */,
 				8A09ED7E8076485670793E58 /* LimitGlanceMac.app */,
-				E0F7174DFA6C04A87332F2D9 /* LimitGlanceWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -140,23 +70,11 @@
 			isa = PBXGroup;
 			children = (
 				220314D1F151B49DAAAC444B /* Config */,
-				D70E7CF040C3A10189BF2080 /* iOS */,
 				B235E816D067EADF269C6D6B /* macOS */,
 				15F05EAB4610684921CC3602 /* Packages */,
 				B8A34EC925D5D5C1344737EB /* Shared */,
-				DBD007210C8877A574A16BBC /* Widget */,
-				B1D83B53A0809ADBE87DB338 /* Frameworks */,
 				1CC27EE5AFD55C5C31C0D19B /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		B1D83B53A0809ADBE87DB338 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				C611BD4A1E06D74206A1E1CB /* SwiftUI.framework */,
-				8E2F58398B2CB2E755EC0A05 /* WidgetKit.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		B235E816D067EADF269C6D6B /* macOS */ = {
@@ -179,30 +97,6 @@
 				8941AF54711499E45FCEF20A /* Assets.xcassets */,
 			);
 			path = Shared;
-			sourceTree = "<group>";
-		};
-		D70E7CF040C3A10189BF2080 /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				BDC00E3D9D123FF9F5F762B5 /* DemoMode.swift */,
-				B09B3AC24C6D4D09A903B85F /* Info.plist */,
-				9DDC5BD60D728BBAF1D0768D /* LimitGlance.entitlements */,
-				8CF51F44F6699C39678B7C2C /* LimitGlanceiOSApp.swift */,
-				4F02F2DCACD2C373C399A1A6 /* RootView.swift */,
-				CC92753F15EB28CBBAD6A655 /* SettingsView.swift */,
-			);
-			path = iOS;
-			sourceTree = "<group>";
-		};
-		DBD007210C8877A574A16BBC /* Widget */ = {
-			isa = PBXGroup;
-			children = (
-				D8C4500EDB72A7FF91DC0627 /* Info.plist */,
-				08EBEF04EDDF7DE73C4E1BDF /* LimitGlanceWidget.entitlements */,
-				9D7ADE1348C9EA7132AD87BA /* LimitGlanceWidget.swift */,
-				B574F13A9BF4A43341DF326E /* UsageWidgetView.swift */,
-			);
-			path = Widget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -228,47 +122,6 @@
 			productReference = 8A09ED7E8076485670793E58 /* LimitGlanceMac.app */;
 			productType = "com.apple.product-type.application";
 		};
-		63E02D6F8D0EA86E067505D3 /* LimitGlance */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = E3CCBB5BA5681F8842C08E9F /* Build configuration list for PBXNativeTarget "LimitGlance" */;
-			buildPhases = (
-				7C41ECCF8D19404149A9A344 /* Sources */,
-				F4060C0214EA738222B17776 /* Resources */,
-				784F897B87069766DADE2613 /* Frameworks */,
-				637580E8A803207E499F8529 /* Embed Foundation Extensions */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				45DC7F9E136BEE8395B3A50F /* PBXTargetDependency */,
-			);
-			name = LimitGlance;
-			packageProductDependencies = (
-				EC69780967D9A6CF51BFD6E4 /* LimitGlanceKit */,
-			);
-			productName = LimitGlance;
-			productReference = E9A48EDED45FB37B6FC56D4F /* LimitGlance.app */;
-			productType = "com.apple.product-type.application";
-		};
-		7A089FB50766D3F22604EE5D /* LimitGlanceWidget */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2E4CCBF2F47C3FE208E91D7E /* Build configuration list for PBXNativeTarget "LimitGlanceWidget" */;
-			buildPhases = (
-				9059DABAD77404AC54932EEF /* Sources */,
-				74C920EFE53126DF8BF4B4DF /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = LimitGlanceWidget;
-			packageProductDependencies = (
-				C2FF0117563F195045BCA8E8 /* LimitGlanceKit */,
-			);
-			productName = LimitGlanceWidget;
-			productReference = E0F7174DFA6C04A87332F2D9 /* LimitGlanceWidget.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -279,14 +132,6 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					14F1154806120E33A446AEE8 = {
-						DevelopmentTeam = "";
-						ProvisioningStyle = Automatic;
-					};
-					63E02D6F8D0EA86E067505D3 = {
-						DevelopmentTeam = "";
-						ProvisioningStyle = Automatic;
-					};
-					7A089FB50766D3F22604EE5D = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
@@ -310,8 +155,6 @@
 			projectRoot = "";
 			targets = (
 				14F1154806120E33A446AEE8 /* LimitGlanceMac */,
-				63E02D6F8D0EA86E067505D3 /* LimitGlance */,
-				7A089FB50766D3F22604EE5D /* LimitGlanceWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -322,14 +165,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				DEF9809D4E1AD8AFDEC60E1A /* Assets.xcassets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		F4060C0214EA738222B17776 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				F1C9502DE4A6588D7673F8F1 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -348,35 +183,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7C41ECCF8D19404149A9A344 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				99E90C4DEBA577040A6D8ECF /* DemoMode.swift in Sources */,
-				D1CF5E03CBA69DA4B4E15525 /* LimitGlanceiOSApp.swift in Sources */,
-				9E193450AEBE13A38EDB43CD /* RootView.swift in Sources */,
-				0556F575F4E3A9249F8B405E /* SettingsView.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		9059DABAD77404AC54932EEF /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				CE3F0865839C90B71304FD91 /* LimitGlanceWidget.swift in Sources */,
-				9690CBA1B3C163F9BE7D1965 /* UsageWidgetView.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		45DC7F9E136BEE8395B3A50F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 7A089FB50766D3F22604EE5D /* LimitGlanceWidget */;
-			targetProxy = 0A7DFFABB1136780B2A7A4B6 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		08CDB75B1989922CC89385D7 /* Release */ = {
@@ -422,7 +229,6 @@
 			baseConfigurationReference = 2BB5D15AFAF2E7400ED7EC05 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				APP_GROUP_ID = "group.$(BUNDLE_ID_PREFIX).limitglance";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -473,7 +279,6 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 0.2.6;
@@ -481,37 +286,18 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
-		83C056FB96D49F7CDF552C35 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Widget/LimitGlanceWidget.entitlements;
-				INFOPLIST_FILE = Widget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).LimitGlance.Widget";
-				PRODUCT_NAME = LimitGlanceWidget;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Release;
-		};
 		8AE30C4F7059A40F74BAEE5E /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 2BB5D15AFAF2E7400ED7EC05 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				APP_GROUP_ID = "group.$(BUNDLE_ID_PREFIX).limitglance";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -556,104 +342,27 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 0.2.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
-		94E9585C02F9D8A1D37FE496 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = iOS/LimitGlance.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				INFOPLIST_FILE = iOS/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).LimitGlance";
-				PRODUCT_NAME = LimitGlance;
-				SDKROOT = iphoneos;
-				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		98F512F136A3F27932667C96 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = Widget/LimitGlanceWidget.entitlements;
-				INFOPLIST_FILE = Widget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).LimitGlance.Widget";
-				PRODUCT_NAME = LimitGlanceWidget;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		B6AC198BA2A9511809A6CAB0 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = iOS/LimitGlance.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				INFOPLIST_FILE = iOS/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).LimitGlance";
-				PRODUCT_NAME = LimitGlance;
-				SDKROOT = iphoneos;
-				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		2E4CCBF2F47C3FE208E91D7E /* Build configuration list for PBXNativeTarget "LimitGlanceWidget" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				98F512F136A3F27932667C96 /* Debug */,
-				83C056FB96D49F7CDF552C35 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		99FCD5FDF482BC595782722D /* Build configuration list for PBXProject "LimitGlance" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7AA4CC0880926730E4F94263 /* Debug */,
 				8AE30C4F7059A40F74BAEE5E /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		E3CCBB5BA5681F8842C08E9F /* Build configuration list for PBXNativeTarget "LimitGlance" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				94E9585C02F9D8A1D37FE496 /* Debug */,
-				B6AC198BA2A9511809A6CAB0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -677,15 +386,7 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		C2FF0117563F195045BCA8E8 /* LimitGlanceKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = LimitGlanceKit;
-		};
 		E8BBEA0B5B0CB1667EBE7431 /* LimitGlanceKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = LimitGlanceKit;
-		};
-		EC69780967D9A6CF51BFD6E4 /* LimitGlanceKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LimitGlanceKit;
 		};
