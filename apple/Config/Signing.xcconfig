@@ -1,12 +1,10 @@
-// Signatur-Einstellungen für eigene Builds (iPhone/Mac).
+// Signatur-Einstellungen für eigene Mac-Builds.
 //
 // Bitte diese Datei NICHT ändern, sondern eine Kopie namens "Signing.local.xcconfig"
 // im selben Ordner anlegen (wird von Git ignoriert) und dort eintragen:
 //
 //   DEVELOPMENT_TEAM = ABCDE12345            // deine Team-ID aus Xcode (auch bei kostenloser Apple-ID)
 //   BUNDLE_ID_PREFIX = de.deinname           // muss weltweit eindeutig sein, z. B. de.maxmustermann
-//
-// Die genaue Anleitung steht in docs/IPHONE.md.
 
 DEVELOPMENT_TEAM =
 BUNDLE_ID_PREFIX = io.github.limitglance.unsigned

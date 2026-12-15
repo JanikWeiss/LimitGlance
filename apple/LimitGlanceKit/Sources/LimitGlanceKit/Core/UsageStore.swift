@@ -6,7 +6,7 @@ import UserNotifications
 import WidgetKit
 #endif
 
-/// Zentraler Zustand der App (Mac und iPhone): aktueller Stand, Fehler, Einstellungen
+/// Zentraler Zustand der App: aktueller Stand, Fehler, Einstellungen
 /// und die Hintergrundschleife, die regelmäßig aktualisiert.
 @MainActor
 public final class UsageStore: ObservableObject {

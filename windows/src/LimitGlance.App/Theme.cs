@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace LimitGlance.App;
 
-/// <summary>Farben für helles und dunkles Windows-Design. Dieselben Akzentfarben wie auf dem Mac und iPhone.</summary>
+/// <summary>Farben für helles und dunkles Windows-Design. Dieselben Akzentfarben wie auf dem Mac.</summary>
 public static class Theme
 {
     // Diese vier lassen sich in den Einstellungen ändern (ApplyColors).

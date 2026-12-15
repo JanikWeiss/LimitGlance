@@ -5,7 +5,7 @@ import AppKit
 import UIKit
 #endif
 
-/// Abschnitt "Farben" für die Einstellungen auf Mac und iPhone.
+/// Abschnitt "Farben" für die Einstellungen.
 /// Jede Farbe lässt sich frei wählen (Systemfarbwähler) oder per Tipp auf einen Vorschlag.
 public struct ColorSettingsSection: View {
     @ObservedObject var store: UsageStore

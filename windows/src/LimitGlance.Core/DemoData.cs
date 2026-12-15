@@ -1,6 +1,6 @@
 namespace LimitGlance.Core;
 
-/// <summary>Beispielzustände für Screenshots. Dieselben Werte wie DemoData.swift auf Mac und iPhone.</summary>
+/// <summary>Beispielzustände für Screenshots. Dieselben Werte wie DemoData.swift auf dem Mac.</summary>
 public enum DemoScenario
 {
     /// <summary>Typischer Tag: 5 Std. 42 %, Woche 18 %, ein Modell-Limit.</summary>
