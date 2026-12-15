@@ -140,10 +140,38 @@ public partial class SettingsWindow : Window
                 System.Windows.Automation.AutomationProperties.SetName(swatch, $"{T(role.Key)} {hex}");
                 swatches.Children.Add(swatch);
             }
+            swatches.Children.Add(CustomColorButton(role.Key, role.Get, role.Set));
             row.Children.Add(swatches);
             ColorsPanel.Children.Add(row);
         }
         ColorsResetButton.IsEnabled = _service.Settings.Colors is { IsDefault: false };
+    }
+
+    /// <summary>Kleines Farbrad am Ende der Reihe: öffnet die freie Farbwahl mit Rad und Hex-Code.</summary>
+    private Button CustomColorButton(string key, Func<ColorSettings, string> get, Action<ColorSettings, string> set)
+    {
+        var button = new Button
+        {
+            Width = 26, Height = 26, Margin = new Thickness(4, 0, 0, 0), Cursor = System.Windows.Input.Cursors.Hand,
+            ToolTip = T("colors.custom"), Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0),
+            Template = SwatchTemplate(),
+            Content = new System.Windows.Shapes.Ellipse
+            {
+                Width = 18, Height = 18,
+                Fill = new System.Windows.Media.ImageBrush(ColorPickerWindow.WheelBitmap.Value),
+            },
+        };
+        System.Windows.Automation.AutomationProperties.SetName(button, $"{T(key)}: {T("colors.custom")}");
+        button.Click += (_, _) =>
+        {
+            var current = _service.Settings.Colors ?? new ColorSettings();
+            var picker = new ColorPickerWindow(T(key), get(current)) { Owner = this };
+            if (picker.ShowDialog() != true || picker.SelectedHex is not { } hex) return;
+            var c = _service.Settings.Colors ?? new ColorSettings();
+            set(c, hex);
+            SaveColors(c);
+        };
+        return button;
     }
 
     private static ControlTemplate SwatchTemplate()

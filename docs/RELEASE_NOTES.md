@@ -1,5 +1,9 @@
 **LimitGlance zeigt dein 5-Stunden-Fenster, dein Wochenlimit und die Reset-Zeiten von claude.ai.** Inoffiziell, nicht mit Anthropic verbunden.
 
+### Neu in 0.2.6
+
+- **Windows: Farben frei wählen.** Neben den fertigen Vorschlägen gibt es in den Einstellungen bei jeder Farbe ein kleines Farbrad. Ein Klick öffnet die freie Farbwahl: Farbe im Rad antippen oder ziehen, darunter die Helligkeit einstellen, oder direkt einen Hex-Code wie #2BB0A6 eingeben. Rechts siehst du vorher und neu im Vergleich, ein Klick auf „Vorher“ holt die alte Farbe zurück. Auf dem Mac ging das schon über den Farbwähler von macOS.
+
 ### Neu in 0.2.5
 
 - **Ohne Internet:** Hat dein Gerät gerade kein Netz (WLAN aus, Flugmodus, Zug), zeigt LimitGlance „Offline“ und den letzten Stand, statt immer längere Pausen einzulegen. Sobald das Netz zurück ist, aktualisiert die App nach wenigen Sekunden von selbst. Das gilt für Mac, iPhone, Widget und Windows.

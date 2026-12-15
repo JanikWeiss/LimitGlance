@@ -162,6 +162,10 @@ public static class Screenshots
             Save(await RenderWindowAsync(settings), Path.Combine(dir, $"windows-settings-{scheme}.png"), log);
             settings.Close();
 
+            var picker = new ColorPickerWindow(Strings.T("colors.session"), "#3B82F6");
+            Save(await RenderWindowAsync(picker), Path.Combine(dir, $"windows-colorpicker-{scheme}.png"), log);
+            picker.Close();
+
             Save(RenderElement(TrayStyles(service, dark)), Path.Combine(dir, $"windows-tray-styles-{scheme}.png"), log);
         }
 
